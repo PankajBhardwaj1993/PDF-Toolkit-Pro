@@ -1363,29 +1363,35 @@ OCR TEXT:
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     
-    const publicSitemap = path.join(process.cwd(), 'public', 'sitemap.xml');
-    const distSitemap = path.join(process.cwd(), 'dist', 'sitemap.xml');
-    
-    if (fs.existsSync(publicSitemap)) {
-      return res.send(fs.readFileSync(publicSitemap, 'utf-8'));
-    }
-    if (fs.existsSync(distSitemap)) {
-      return res.send(fs.readFileSync(distSitemap, 'utf-8'));
-    }
-    
     const staticUrls = [
       '/', '/tools', '/converter', '/blog', '/pricing', '/donation', '/docs', '/contact', '/about', '/privacy', '/cookies', '/terms', '/disclaimer'
     ];
-    const toolUrls = allToolsList.filter(t => !t.hidden).map(t => '/tools/' + (t.slug || t.id));
-    const blogUrls = (db.blogPosts && db.blogPosts.length > 0)
-      ? db.blogPosts.map(b => '/blog/' + b.id)
-      : ['/blog/how-to-extract-pdf-pages-online-free', '/blog/how-to-delete-pdf-pages-online-free', '/blog/how-to-rotate-pdf-pages-online-free-permanently', '/blog/how-to-compress-pdf-online-free-reduce-file-size', '/blog/how-to-split-pdf-online-free', '/blog/how-to-merge-pdf-files-online-free', '/blog/online-pdf-editor-how-to-edit-pdf-files-online-for-free', '/blog/b_001', '/blog/b_002', '/blog/b_003'];
+    const toolUrls = allToolsList.filter(t => !t.hidden && !t.disabled).map(t => '/tools/' + (t.slug || t.id));
+    const allKnownBlogIds = [
+      'how-to-compress-image-online-free-without-losing-quality',
+      'how-to-resize-image-online-free-by-pixel-and-percentage',
+      'how-to-convert-image-format-online-free-jpg-png-webp',
+      'how-to-crop-image-online-free-custom-aspect-ratios',
+      'how-to-edit-pdf-metadata-online-free',
+      'how-to-extract-pdf-pages-online-free',
+      'how-to-delete-pdf-pages-online-free',
+      'how-to-rotate-pdf-pages-online-free-permanently',
+      'how-to-compress-pdf-online-free-reduce-file-size',
+      'how-to-split-pdf-online-free',
+      'how-to-merge-pdf-files-online-free',
+      'online-pdf-editor-how-to-edit-pdf-files-online-for-free',
+      'b_001',
+      'b_002',
+      'b_003'
+    ];
+    const dbBlogIds = (db.blogPosts && db.blogPosts.length > 0) ? db.blogPosts.map(b => b.id) : [];
+    const blogUrls = Array.from(new Set([...allKnownBlogIds, ...dbBlogIds])).map(id => '/blog/' + id);
     const urls = Array.from(new Set([...staticUrls, ...toolUrls, ...blogUrls]));
     const today = new Date().toISOString().split('T')[0];
     
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  ${urls.map(url => `<url><loc>https://pdftoolkitpro.online${url}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${url === '/' ? '1.0' : url.startsWith('/tools/') ? '0.9' : '0.8'}</priority></url>`).join('\n  ')}
+  ${urls.map(url => `<url><loc>https://pdftoolkitpro.online${url}</loc><lastmod>${today}</lastmod><changefreq>${url === '/' || url === '/tools' ? 'daily' : 'weekly'}</changefreq><priority>${url === '/' ? '1.0' : url.startsWith('/tools/') ? '0.9' : '0.8'}</priority></url>`).join('\n  ')}
 </urlset>`;
     res.send(xml);
   };
@@ -1484,20 +1490,49 @@ OCR TEXT:
 
     app.get('*', async (req, res) => {
       try {
+        // 1. Trailing slash normalization (301 redirect /tools/merge_pdf/ -> /tools/merge_pdf)
+        if (req.path !== '/' && req.path.endsWith('/')) {
+          const query = req.url.slice(req.path.length);
+          return res.redirect(301, req.path.slice(0, -1) + query);
+        }
+
+        // 2. Direct tool alias normalization (301 redirect /merge-pdf -> /tools/merge_pdf)
+        const cleanPath = req.path.replace(/^\/+|\/+$/g, '');
+        const reservedPaths = ['tools', 'blog', 'api', 'about', 'privacy', 'terms', 'cookies', 'disclaimer', 'contact', 'tickets', 'docs', 'converter', 'pricing', 'donation', 'dashboard', 'admin'];
+        if (cleanPath && !reservedPaths.some(p => cleanPath === p || cleanPath.startsWith(p + '/'))) {
+          const directTool = findToolByIdOrAlias(cleanPath);
+          if (directTool) {
+            const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+            return res.redirect(301, `/tools/${directTool.id}${query}`);
+          }
+        }
+
+        // 3. Sub-route alias normalization (301 redirect /tools/merge-pdf -> /tools/merge_pdf)
+        if (req.path.startsWith('/tools/')) {
+          const toolSlug = req.path.split('/')[2];
+          const matched = findToolByIdOrAlias(toolSlug);
+          if (matched && toolSlug !== matched.id) {
+            const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+            return res.redirect(301, `/tools/${matched.id}${query}`);
+          }
+        }
+
         let template = await fsPromises.readFile(path.join(distPath, 'index.html'), 'utf-8');
         
-        // Simple SSR Meta Tag injection based on route
+        // Accurate SSR Meta Tag injection based on route
         let title = "PDF Toolkit Pro | Free Online PDF Tools & AI Workspace";
         let desc = "Free online PDF tools to convert, merge, compress, edit, split, and sign PDFs securely in your browser. Fast, free, and no installation required.";
-        let url = `https://pdftoolkitpro.online${req.url.split('?')[0]}`;
+        let url = `https://pdftoolkitpro.online${req.path}`;
         let matchedTool: any = null;
         let matchedToolSeo: any = null;
+        let matchedBlog: any = null;
         
-        if (req.url === '/tools' || req.url === '/tools/' || req.url.startsWith('/tools?')) {
+        if (req.path === '/tools') {
           title = "All Free Online PDF & Document Tools | PDF Toolkit Pro";
           desc = "Browse all 40+ free online PDF, image, and conversion tools. Merge, edit, convert, OCR, and sign PDF files directly in your browser.";
-        } else if (req.url.startsWith('/tools/')) {
-          const toolId = req.url.split('/')[2]?.split('?')[0];
+          url = "https://pdftoolkitpro.online/tools";
+        } else if (req.path.startsWith('/tools/')) {
+          const toolId = req.path.split('/')[2];
           matchedTool = findToolByIdOrAlias(toolId);
           if (matchedTool) {
             matchedToolSeo = getToolSeoContent(matchedTool.id);
@@ -1505,28 +1540,67 @@ OCR TEXT:
             desc = matchedToolSeo?.seoDescription || matchedTool.seoDescription || matchedTool.description;
             url = matchedToolSeo?.canonicalUrl || `https://pdftoolkitpro.online/tools/${matchedTool.id}`;
           }
-        } else if (req.url.startsWith('/dashboard')) {
-          title = "My Dashboard | PDF Toolkit Pro";
-          desc = "Access your recent PDF files, favorite tools, and secure cloud workspace settings on PDF Toolkit Pro.";
-        } else if (req.url.startsWith('/pricing') || req.url.startsWith('/donation')) {
-          title = "Support & Pricing | PDF Toolkit Pro";
-          desc = "Support PDF Toolkit Pro development or learn more about our 100% free community tools and server donations.";
-        } else if (req.url.startsWith('/blog')) {
+        } else if (req.path.startsWith('/blog/')) {
+          const blogSlug = req.path.split('/')[2]?.toLowerCase();
+          matchedBlog = (db.blogPosts || []).find((b: any) => b.id.toLowerCase() === blogSlug) ||
+                        (db.blogPosts && db.blogPosts.length > 0 ? null : null);
+          if (!matchedBlog) {
+            const { initialBlogPosts } = await import('./src/data/blogData');
+            matchedBlog = initialBlogPosts.find((b: any) => b.id.toLowerCase() === blogSlug);
+          }
+          if (matchedBlog) {
+            title = `${matchedBlog.title} | PDF Toolkit Pro`;
+            desc = matchedBlog.excerpt || matchedBlog.title;
+            url = `https://pdftoolkitpro.online/blog/${matchedBlog.id}`;
+          }
+        } else if (req.path === '/blog') {
           title = "PDF & Document Blog | PDF Toolkit Pro";
           desc = "Read helpful guides, tutorials, and tips on managing, converting, merging, and editing PDF documents online.";
-        } else if (req.url.startsWith('/contact')) {
+          url = "https://pdftoolkitpro.online/blog";
+        } else if (req.path === '/about') {
+          title = "About Us | PDF Toolkit Pro - Free Online PDF & Document Suite";
+          desc = "Learn more about PDF Toolkit Pro, our mission for private in-browser document processing, and our free tools for students and professionals.";
+          url = "https://pdftoolkitpro.online/about";
+        } else if (req.path === '/privacy') {
+          title = "Privacy Policy | PDF Toolkit Pro - 100% Client-Side Privacy";
+          desc = "Read the PDF Toolkit Pro privacy policy. Your documents and files are never stored or uploaded to remote servers. Total privacy guaranteed.";
+          url = "https://pdftoolkitpro.online/privacy";
+        } else if (req.path === '/terms') {
+          title = "Terms of Service | PDF Toolkit Pro";
+          desc = "Terms of service and acceptable usage guidelines for PDF Toolkit Pro's free online document tools and browser utilities.";
+          url = "https://pdftoolkitpro.online/terms";
+        } else if (req.path === '/cookies') {
+          title = "Cookie Policy | PDF Toolkit Pro";
+          desc = "Information regarding cookies and local storage usage on PDF Toolkit Pro to ensure safe, customized document management.";
+          url = "https://pdftoolkitpro.online/cookies";
+        } else if (req.path === '/disclaimer') {
+          title = "Disclaimer & Warranties | PDF Toolkit Pro";
+          desc = "Read the official PDF Toolkit Pro disclaimer, limitations of liability, and document handling terms.";
+          url = "https://pdftoolkitpro.online/disclaimer";
+        } else if (req.path === '/contact' || req.path === '/tickets') {
           title = "Contact & Helpdesk | PDF Toolkit Pro";
           desc = "Get in touch with the PDF Toolkit Pro support team for inquiries, bug reports, and technical assistance.";
-        } else {
-          const cleanPath = req.url.split('?')[0].replace(/^\/+|\/+$/g, '');
-          const directTool = findToolByIdOrAlias(cleanPath);
-          if (directTool) {
-            matchedTool = directTool;
-            matchedToolSeo = getToolSeoContent(directTool.id);
-            title = matchedToolSeo?.seoTitle || directTool.seoTitle || `${directTool.name} - Free Online PDF Tool | PDF Toolkit Pro`;
-            desc = matchedToolSeo?.seoDescription || directTool.seoDescription || directTool.description;
-            url = matchedToolSeo?.canonicalUrl || `https://pdftoolkitpro.online/tools/${directTool.id}`;
-          }
+          url = "https://pdftoolkitpro.online/contact";
+        } else if (req.path === '/docs') {
+          title = "Documentation & User Guides | PDF Toolkit Pro";
+          desc = "Access comprehensive guides, user tutorials, and privacy documentation for PDF Toolkit Pro tools.";
+          url = "https://pdftoolkitpro.online/docs";
+        } else if (req.path === '/converter') {
+          title = "Free Document & File Converter | PDF Toolkit Pro";
+          desc = "Convert PDF, Word, Excel, PowerPoint, and images instantly online for free. Fast, private, and no file size limits.";
+          url = "https://pdftoolkitpro.online/converter";
+        } else if (req.path === '/pricing') {
+          title = "Free Community Pledge & Pricing | PDF Toolkit Pro";
+          desc = "PDF Toolkit Pro is 100% free for all core PDF and document editing operations. Learn about our community supporter plans.";
+          url = "https://pdftoolkitpro.online/pricing";
+        } else if (req.path === '/donation') {
+          title = "Support PDF Toolkit Pro | Voluntary Server Donations";
+          desc = "Support PDF Toolkit Pro server costs and open-source document development with voluntary community contributions.";
+          url = "https://pdftoolkitpro.online/donation";
+        } else if (req.path.startsWith('/dashboard')) {
+          title = "My Dashboard | PDF Toolkit Pro";
+          desc = "Access your recent PDF files, favorite tools, and secure cloud workspace settings on PDF Toolkit Pro.";
+          url = "https://pdftoolkitpro.online/dashboard";
         }
 
         // Clean desc length to stay strictly within 110-155 characters for Bing & Google
@@ -1536,11 +1610,39 @@ OCR TEXT:
         
         const ogImage = `https://pdftoolkitpro.online/og-image.svg?title=${encodeURIComponent(title)}`;
         
-        // Generate tool Schema.org structured data if on a tool page
+        // Generate Schema.org structured data
         let toolSchemaJson = '';
         if (matchedTool) {
           const schemaObj = generateToolSchema(matchedTool, matchedToolSeo);
           toolSchemaJson = `\n    <script type="application/ld+json" id="schema-org-graph" data-rh="true">${JSON.stringify(schemaObj)}</script>`;
+        } else if (matchedBlog) {
+          const blogSchema = {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": matchedBlog.title,
+            "description": desc,
+            "url": url,
+            "datePublished": matchedBlog.date || "2026-08-26",
+            "dateModified": matchedBlog.date || "2026-08-26",
+            "mainEntityOfPage": {
+              "@type": "WebPage",
+              "@id": url
+            },
+            "author": {
+              "@type": "Organization",
+              "name": "PDF Toolkit Pro Editorial Team"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "PDF Toolkit Pro",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://pdftoolkitpro.online/logo.png"
+              }
+            },
+            "image": `https://pdftoolkitpro.online/og-image.svg?title=${encodeURIComponent(matchedBlog.title)}`
+          };
+          toolSchemaJson = `\n    <script type="application/ld+json" id="schema-org-graph" data-rh="true">${JSON.stringify(blogSchema)}</script>`;
         }
         
         // Remove ALL existing title and meta description tags globally to prevent any duplicates
@@ -1554,7 +1656,7 @@ OCR TEXT:
         template = template.replace(/<meta property=["']og:[^"']*["'][^>]*>\s*/gi, '');
         template = template.replace(/<meta name=["']twitter:[^"']*["'][^>]*>\s*/gi, '');
 
-        // Remove any existing JSON-LD scripts if we are injecting a tool-specific schema
+        // Remove any existing JSON-LD scripts if we are injecting a tool-specific or blog schema
         if (toolSchemaJson) {
           template = template.replace(/<script type=["']application\/ld\+json["']>[\s\S]*?<\/script>\s*/gi, '');
         }
@@ -1583,6 +1685,9 @@ OCR TEXT:
         
         template = template.replace('</head>', `${seoTags}\n  </head>`);
         
+        // Set HTTP Link Canonical Header (recognized immediately by Googlebot and all search engines)
+        res.setHeader('Link', `<${url}>; rel="canonical"`);
+
         // Inject page-specific noscript fallback for search engine bots (Bing / Google)
         let noscriptBotContent = `
     <noscript>
@@ -1610,6 +1715,20 @@ OCR TEXT:
         </div>` : ''}
         <div style="margin-top: 2rem; border-top: 1px solid #e2e8f0; padding-top: 1rem;">
           <a href="/tools" style="color: #2563eb; text-decoration: underline; font-weight: 600;">&larr; Browse all free PDF &amp; image tools</a>
+        </div>
+      </div>
+    </noscript>`;
+        } else if (matchedBlog) {
+          noscriptBotContent = `
+    <noscript>
+      <div style="padding: 2rem; max-width: 1200px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif;">
+        <nav aria-label="Breadcrumb" style="margin-bottom: 1rem; font-size: 0.9rem; color: #64748b;">
+          <a href="/" style="color: #2563eb;">Home</a> &gt; <a href="/blog" style="color: #2563eb;">Blog</a> &gt; <span>${matchedBlog.title}</span>
+        </nav>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem;">${matchedBlog.title}</h1>
+        <p style="font-size: 1.1rem; color: #475569; max-width: 850px; line-height: 1.6; margin-bottom: 1.5rem;">${desc}</p>
+        <div style="margin-top: 2rem; border-top: 1px solid #e2e8f0; padding-top: 1rem;">
+          <a href="/blog" style="color: #2563eb; text-decoration: underline; font-weight: 600;">&larr; Back to all blog articles</a>
         </div>
       </div>
     </noscript>`;

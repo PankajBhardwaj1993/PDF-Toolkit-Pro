@@ -197,18 +197,10 @@ export default function SEO({
     ? (ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage.startsWith('/') ? ogImage : '/' + ogImage}`)
     : `${siteUrl}/og-image.svg?title=${encodeURIComponent(title)}`;
 
-  // Generate hreflang items
+  // Generate hreflang items only if explicitly provided (preventing duplicate crawling of ?lang= parameter URLs)
   const hreflangItems: AlternateHreflang[] = alternateLinks && alternateLinks.length > 0
     ? alternateLinks
-    : [
-        // x-default points to base canonical (default fallback)
-        { lang: 'x-default', href: buildLanguageUrl(baseCleanCanonical, 'x-default') },
-        // All 29 supported languages
-        ...SUPPORTED_LANGUAGES_LIST.map(l => ({
-          lang: l.code,
-          href: buildLanguageUrl(baseCleanCanonical, l.code)
-        }))
-      ];
+    : [];
 
   // Normalize Schema.org format
   const schemaPayload = schema ? (
