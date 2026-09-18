@@ -1473,7 +1473,41 @@ OCR TEXT:
   });
 
   // ==========================================
-  // 3. VITE DEV SERVER OR STATIC FILE SERVING
+  // 3. 301 SEO NORMALIZATION MIDDLEWARE
+  // ==========================================
+  app.use((req, res, next) => {
+    // 1. Trailing slash normalization (301 redirect /tools/merge_pdf/ -> /tools/merge_pdf)
+    if (req.path !== '/' && req.path.endsWith('/')) {
+      const query = req.url.slice(req.path.length);
+      return res.redirect(301, req.path.slice(0, -1) + query);
+    }
+
+    // 2. Direct tool alias normalization (301 redirect /merge-pdf -> /tools/merge_pdf)
+    const cleanPath = req.path.replace(/^\/+|\/+$/g, '');
+    const reservedPaths = ['tools', 'blog', 'api', 'about', 'privacy', 'terms', 'cookies', 'disclaimer', 'contact', 'tickets', 'docs', 'converter', 'pricing', 'donation', 'dashboard', 'admin', 'src', '@vite', '@fs', 'node_modules', 'favicon.png', 'robots.txt', 'sitemap.xml'];
+    if (cleanPath && !reservedPaths.some(p => cleanPath === p || cleanPath.startsWith(p + '/') || cleanPath.startsWith(p + '.'))) {
+      const directTool = findToolByIdOrAlias(cleanPath);
+      if (directTool) {
+        const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+        return res.redirect(301, `/tools/${directTool.id}${query}`);
+      }
+    }
+
+    // 3. Sub-route alias normalization (301 redirect /tools/merge-pdf -> /tools/merge_pdf)
+    if (req.path.startsWith('/tools/')) {
+      const toolSlug = req.path.split('/')[2];
+      const matched = findToolByIdOrAlias(toolSlug);
+      if (matched && toolSlug !== matched.id) {
+        const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+        return res.redirect(301, `/tools/${matched.id}${query}`);
+      }
+    }
+
+    next();
+  });
+
+  // ==========================================
+  // 4. VITE DEV SERVER OR STATIC FILE SERVING
   // ==========================================
 
   if (process.env.NODE_ENV !== 'production') {
