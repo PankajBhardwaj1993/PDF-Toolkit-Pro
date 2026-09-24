@@ -20,6 +20,7 @@ function escapeXml(unsafe: string): string {
 
 import { allToolsList, findToolByIdOrAlias } from './src/data/tools';
 import { getToolSeoContent, generateToolSchema } from './src/data/seo';
+import { initialBlogPosts } from './src/data/blogData';
 import express from 'express';
 import path from 'path';
 import { spawn, execFile } from 'child_process';
@@ -1280,6 +1281,7 @@ OCR TEXT:
     res.status(200);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Robots-Tag', 'noindex');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     
     const publicAds = path.join(process.cwd(), 'public', 'ads.txt');
@@ -1301,6 +1303,7 @@ OCR TEXT:
     res.status(200);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Robots-Tag', 'noindex');
     const robotsPath = path.join(process.cwd(), 'public', 'robots.txt');
     const distRobotsPath = path.join(process.cwd(), 'dist', 'robots.txt');
     if (fs.existsSync(robotsPath)) {
@@ -1316,6 +1319,7 @@ OCR TEXT:
     res.status(200);
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Robots-Tag', 'noindex');
     const bingAuthPath = path.join(process.cwd(), 'public', 'BingSiteAuth.xml');
     const distBingPath = path.join(process.cwd(), 'dist', 'BingSiteAuth.xml');
     if (fs.existsSync(bingAuthPath)) {
@@ -1339,6 +1343,7 @@ OCR TEXT:
   // Serve sitemap-images.xml
   app.get('/sitemap-images.xml', (req, res) => {
     res.type('application/xml');
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
     const activeTools = allToolsList.filter(tool => !tool.hidden && !tool.disabled);
     const toolUrls = activeTools.map(t => ({
       loc: `https://pdftoolkitpro.online/tools/${getToolSlug(t)}`,
@@ -1353,6 +1358,7 @@ OCR TEXT:
   // Serve sitemap-videos.xml
   app.get('/sitemap-videos.xml', (req, res) => {
     res.type('application/xml');
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n  <!-- Video sitemap structure ready for future tutorials -->\n</urlset>`;
     res.send(xml);
   });
@@ -1362,6 +1368,7 @@ OCR TEXT:
     res.status(200);
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
     
     const staticUrls = [
       '/', '/tools', '/converter', '/blog', '/pricing', '/donation', '/docs', '/contact', '/about', '/privacy', '/cookies', '/terms', '/disclaimer'
@@ -1411,6 +1418,7 @@ OCR TEXT:
     res.status(200);
     res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Robots-Tag', 'noindex');
     
     const publicRss = path.join(process.cwd(), 'public', 'rss.xml');
     const distRss = path.join(process.cwd(), 'dist', 'rss.xml');
@@ -1427,6 +1435,7 @@ OCR TEXT:
   // Serve LLMs.txt for AI Search Engines (ChatGPT, Perplexity, Gemini, Claude)
   const serveLlmsTxt = (req: express.Request, res: express.Response) => {
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex');
     const llmsFile = path.join(process.cwd(), 'public', 'llms.txt');
     if (fs.existsSync(llmsFile)) {
       return res.send(fs.readFileSync(llmsFile, 'utf-8'));
@@ -1440,6 +1449,7 @@ OCR TEXT:
 
   const serveLlmsFullTxt = (req: express.Request, res: express.Response) => {
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex');
     const llmsFullFile = path.join(process.cwd(), 'public', 'llms-full.txt');
     if (fs.existsSync(llmsFullFile)) {
       return res.send(fs.readFileSync(llmsFullFile, 'utf-8'));
@@ -1453,6 +1463,85 @@ OCR TEXT:
 
   app.get(['/llms.txt', '/llms.txt/'], serveLlmsTxt);
   app.get(['/llms-full.txt', '/llms-full.txt/'], serveLlmsFullTxt);
+
+  // ==========================================
+  // 3. 301 SEO NORMALIZATION MIDDLEWARE
+  // ==========================================
+  app.use((req, res, next) => {
+    // Only process GET and HEAD requests for SEO normalization
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+
+    // Skip API, internal Vite, and source routes
+    if (
+      req.path.startsWith('/api/') ||
+      req.path.startsWith('/@') ||
+      req.path.startsWith('/src/') ||
+      req.path.startsWith('/node_modules/')
+    ) {
+      return next();
+    }
+
+    // 1. Parameter normalization: strip lang / locale / hl query parameters (301 redirect)
+    if (req.url.includes('lang=') || req.url.includes('locale=') || req.url.includes('hl=')) {
+      try {
+        const urlObj = new URL(req.url, 'https://pdftoolkitpro.online');
+        urlObj.searchParams.delete('lang');
+        urlObj.searchParams.delete('locale');
+        urlObj.searchParams.delete('hl');
+        
+        let cleanTarget = urlObj.pathname;
+        if (cleanTarget !== '/' && cleanTarget.endsWith('/')) {
+          cleanTarget = cleanTarget.slice(0, -1);
+        }
+        if (cleanTarget.startsWith('/tools/')) {
+          const toolSlug = cleanTarget.split('/')[2];
+          const matched = findToolByIdOrAlias(toolSlug);
+          if (matched) {
+            cleanTarget = `/tools/${matched.id}`;
+          }
+        } else {
+          const plainSlug = cleanTarget.replace(/^\/+|\/+$/g, '');
+          const directTool = findToolByIdOrAlias(plainSlug);
+          if (directTool) {
+            cleanTarget = `/tools/${directTool.id}`;
+          }
+        }
+        const finalQuery = urlObj.search ? urlObj.search : '';
+        return res.redirect(301, cleanTarget + finalQuery);
+      } catch {
+        // Fallback if URL parsing fails
+      }
+    }
+
+    // 2. Trailing slash normalization (301 redirect /tools/merge_pdf/ -> /tools/merge_pdf)
+    if (req.path !== '/' && req.path.endsWith('/')) {
+      const query = req.url.slice(req.path.length);
+      return res.redirect(301, req.path.slice(0, -1) + query);
+    }
+
+    // 3. Direct tool alias normalization (301 redirect /merge-pdf -> /tools/merge_pdf)
+    const cleanPath = req.path.replace(/^\/+|\/+$/g, '');
+    const reservedPaths = ['tools', 'blog', 'api', 'about', 'privacy', 'terms', 'cookies', 'disclaimer', 'contact', 'tickets', 'docs', 'converter', 'pricing', 'donation', 'dashboard', 'admin', 'src', '@vite', '@fs', 'node_modules', 'favicon.png', 'robots.txt', 'sitemap.xml', 'ads.txt', 'rss.xml', 'BingSiteAuth.xml', 'download-logo'];
+    if (cleanPath && !reservedPaths.some(p => cleanPath === p || cleanPath.startsWith(p + '/') || cleanPath.startsWith(p + '.'))) {
+      const directTool = findToolByIdOrAlias(cleanPath);
+      if (directTool) {
+        const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+        return res.redirect(301, `/tools/${directTool.id}${query}`);
+      }
+    }
+
+    // 4. Sub-route alias normalization (301 redirect /tools/merge-pdf -> /tools/merge_pdf)
+    if (req.path.startsWith('/tools/')) {
+      const toolSlug = req.path.split('/')[2];
+      const matched = findToolByIdOrAlias(toolSlug);
+      if (matched && toolSlug !== matched.id) {
+        const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+        return res.redirect(301, `/tools/${matched.id}${query}`);
+      }
+    }
+
+    next();
+  });
 
   // Serve static assets from public/ folder (logos, favicons, robots, ads, etc.)
   app.use(express.static(path.join(process.cwd(), 'public')));
@@ -1473,230 +1562,144 @@ OCR TEXT:
   });
 
   // ==========================================
-  // 3. 301 SEO NORMALIZATION MIDDLEWARE
+  // 4. SSR HTML GENERATION HELPER
   // ==========================================
-  app.use((req, res, next) => {
-    // 1. Trailing slash normalization (301 redirect /tools/merge_pdf/ -> /tools/merge_pdf)
-    if (req.path !== '/' && req.path.endsWith('/')) {
-      const query = req.url.slice(req.path.length);
-      return res.redirect(301, req.path.slice(0, -1) + query);
-    }
-
-    // 2. Direct tool alias normalization (301 redirect /merge-pdf -> /tools/merge_pdf)
-    const cleanPath = req.path.replace(/^\/+|\/+$/g, '');
-    const reservedPaths = ['tools', 'blog', 'api', 'about', 'privacy', 'terms', 'cookies', 'disclaimer', 'contact', 'tickets', 'docs', 'converter', 'pricing', 'donation', 'dashboard', 'admin', 'src', '@vite', '@fs', 'node_modules', 'favicon.png', 'robots.txt', 'sitemap.xml'];
-    if (cleanPath && !reservedPaths.some(p => cleanPath === p || cleanPath.startsWith(p + '/') || cleanPath.startsWith(p + '.'))) {
-      const directTool = findToolByIdOrAlias(cleanPath);
-      if (directTool) {
-        const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-        return res.redirect(301, `/tools/${directTool.id}${query}`);
+  async function buildSsrHtml(reqPath: string, template: string): Promise<{ html: string; canonicalUrl: string }> {
+    let title = "PDF Toolkit Pro | Free Online PDF Tools & AI Workspace";
+    let desc = "Free online PDF tools to convert, merge, compress, edit, split, and sign PDFs securely in your browser. Fast, free, and no installation required.";
+    let url = `https://pdftoolkitpro.online${reqPath}`;
+    let matchedTool: any = null;
+    let matchedToolSeo: any = null;
+    let matchedBlog: any = null;
+    
+    if (reqPath === '/tools') {
+      title = "All Free Online PDF & Document Tools | PDF Toolkit Pro";
+      desc = "Browse all 40+ free online PDF, image, and conversion tools. Merge, edit, convert, OCR, and sign PDF files directly in your browser.";
+      url = "https://pdftoolkitpro.online/tools";
+    } else if (reqPath.startsWith('/tools/')) {
+      const toolId = reqPath.split('/')[2];
+      matchedTool = findToolByIdOrAlias(toolId);
+      if (matchedTool) {
+        matchedToolSeo = getToolSeoContent(matchedTool.id);
+        title = matchedToolSeo?.seoTitle || matchedTool.seoTitle || `${matchedTool.name} - Free Online PDF Tool | PDF Toolkit Pro`;
+        desc = matchedToolSeo?.seoDescription || matchedTool.seoDescription || matchedTool.description;
+        url = matchedToolSeo?.canonicalUrl || `https://pdftoolkitpro.online/tools/${matchedTool.id}`;
       }
-    }
-
-    // 3. Sub-route alias normalization (301 redirect /tools/merge-pdf -> /tools/merge_pdf)
-    if (req.path.startsWith('/tools/')) {
-      const toolSlug = req.path.split('/')[2];
-      const matched = findToolByIdOrAlias(toolSlug);
-      if (matched && toolSlug !== matched.id) {
-        const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-        return res.redirect(301, `/tools/${matched.id}${query}`);
+    } else if (reqPath.startsWith('/blog/')) {
+      const blogSlug = reqPath.split('/')[2]?.toLowerCase();
+      matchedBlog = (db.blogPosts || []).find((b: any) => b.id.toLowerCase() === blogSlug) ||
+                    initialBlogPosts.find((b: any) => b.id.toLowerCase() === blogSlug);
+      if (matchedBlog) {
+        title = `${matchedBlog.title} | PDF Toolkit Pro`;
+        desc = matchedBlog.excerpt || matchedBlog.title;
+        url = `https://pdftoolkitpro.online/blog/${matchedBlog.id}`;
       }
+    } else if (reqPath === '/blog') {
+      title = "PDF & Document Blog | PDF Toolkit Pro";
+      desc = "Read helpful guides, tutorials, and tips on managing, converting, merging, and editing PDF documents online.";
+      url = "https://pdftoolkitpro.online/blog";
+    } else if (reqPath === '/about') {
+      title = "About Us | PDF Toolkit Pro - Free Online PDF & Document Suite";
+      desc = "Learn more about PDF Toolkit Pro, our mission for private in-browser document processing, and our free tools for students and professionals.";
+      url = "https://pdftoolkitpro.online/about";
+    } else if (reqPath === '/privacy') {
+      title = "Privacy Policy | PDF Toolkit Pro - 100% Client-Side Privacy";
+      desc = "Read the PDF Toolkit Pro privacy policy. Your documents and files are never stored or uploaded to remote servers. Total privacy guaranteed.";
+      url = "https://pdftoolkitpro.online/privacy";
+    } else if (reqPath === '/terms') {
+      title = "Terms of Service | PDF Toolkit Pro";
+      desc = "Terms of service and acceptable usage guidelines for PDF Toolkit Pro's free online document tools and browser utilities.";
+      url = "https://pdftoolkitpro.online/terms";
+    } else if (reqPath === '/cookies') {
+      title = "Cookie Policy | PDF Toolkit Pro";
+      desc = "Information regarding cookies and local storage usage on PDF Toolkit Pro to ensure safe, customized document management.";
+      url = "https://pdftoolkitpro.online/cookies";
+    } else if (reqPath === '/disclaimer') {
+      title = "Disclaimer & Warranties | PDF Toolkit Pro";
+      desc = "Read the official PDF Toolkit Pro disclaimer, limitations of liability, and document handling terms.";
+      url = "https://pdftoolkitpro.online/disclaimer";
+    } else if (reqPath === '/contact' || reqPath === '/tickets') {
+      title = "Contact & Helpdesk | PDF Toolkit Pro";
+      desc = "Get in touch with the PDF Toolkit Pro support team for inquiries, bug reports, and technical assistance.";
+      url = "https://pdftoolkitpro.online/contact";
+    } else if (reqPath === '/docs') {
+      title = "Documentation & User Guides | PDF Toolkit Pro";
+      desc = "Access comprehensive guides, user tutorials, and privacy documentation for PDF Toolkit Pro tools.";
+      url = "https://pdftoolkitpro.online/docs";
+    } else if (reqPath === '/converter') {
+      title = "Free Document & File Converter | PDF Toolkit Pro";
+      desc = "Convert PDF, Word, Excel, PowerPoint, and images instantly online for free. Fast, private, and no file size limits.";
+      url = "https://pdftoolkitpro.online/converter";
+    } else if (reqPath === '/pricing') {
+      title = "Free Community Pledge & Pricing | PDF Toolkit Pro";
+      desc = "PDF Toolkit Pro is 100% free for all core PDF and document editing operations. Learn about our community supporter plans.";
+      url = "https://pdftoolkitpro.online/pricing";
+    } else if (reqPath === '/donation') {
+      title = "Support PDF Toolkit Pro | Voluntary Server Donations";
+      desc = "Support PDF Toolkit Pro server costs and open-source document development with voluntary community contributions.";
+      url = "https://pdftoolkitpro.online/donation";
+    } else if (reqPath.startsWith('/dashboard')) {
+      title = "My Dashboard | PDF Toolkit Pro";
+      desc = "Access your recent PDF files, favorite tools, and secure cloud workspace settings on PDF Toolkit Pro.";
+      url = "https://pdftoolkitpro.online/dashboard";
     }
 
-    next();
-  });
-
-  // ==========================================
-  // 4. VITE DEV SERVER OR STATIC FILE SERVING
-  // ==========================================
-
-  if (process.env.NODE_ENV !== 'production') {
-    // Mount Vite dev server in development mode
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    // Serve compiled assets in production mode
-    const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-
-    app.get('*', async (req, res) => {
-      try {
-        // 1. Trailing slash normalization (301 redirect /tools/merge_pdf/ -> /tools/merge_pdf)
-        if (req.path !== '/' && req.path.endsWith('/')) {
-          const query = req.url.slice(req.path.length);
-          return res.redirect(301, req.path.slice(0, -1) + query);
-        }
-
-        // 2. Direct tool alias normalization (301 redirect /merge-pdf -> /tools/merge_pdf)
-        const cleanPath = req.path.replace(/^\/+|\/+$/g, '');
-        const reservedPaths = ['tools', 'blog', 'api', 'about', 'privacy', 'terms', 'cookies', 'disclaimer', 'contact', 'tickets', 'docs', 'converter', 'pricing', 'donation', 'dashboard', 'admin'];
-        if (cleanPath && !reservedPaths.some(p => cleanPath === p || cleanPath.startsWith(p + '/'))) {
-          const directTool = findToolByIdOrAlias(cleanPath);
-          if (directTool) {
-            const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-            return res.redirect(301, `/tools/${directTool.id}${query}`);
+    // Clean desc length to stay strictly within 110-155 characters for Bing & Google
+    if (desc && desc.length > 155) {
+      desc = desc.substring(0, 152).trim() + '...';
+    }
+    
+    const ogImage = `https://pdftoolkitpro.online/og-image.svg?title=${encodeURIComponent(title)}`;
+    
+    // Generate Schema.org structured data
+    let toolSchemaJson = '';
+    if (matchedTool) {
+      const schemaObj = generateToolSchema(matchedTool, matchedToolSeo);
+      toolSchemaJson = `\n    <script type="application/ld+json" id="schema-org-graph" data-rh="true">${JSON.stringify(schemaObj)}</script>`;
+    } else if (matchedBlog) {
+      const blogSchema = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": matchedBlog.title,
+        "description": desc,
+        "url": url,
+        "datePublished": matchedBlog.date || "2026-08-26",
+        "dateModified": matchedBlog.date || "2026-08-26",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": url
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "PDF Toolkit Pro Editorial Team"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "PDF Toolkit Pro",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://pdftoolkitpro.online/logo.png"
           }
-        }
+        },
+        "image": `https://pdftoolkitpro.online/og-image.svg?title=${encodeURIComponent(matchedBlog.title)}`
+      };
+      toolSchemaJson = `\n    <script type="application/ld+json" id="schema-org-graph" data-rh="true">${JSON.stringify(blogSchema)}</script>`;
+    }
+    
+    // Remove ALL existing title and meta description tags globally to prevent any duplicates
+    let out = template;
+    out = out.replace(/<title[^>]*>[\s\S]*?<\/title>\s*/gi, '');
+    out = out.replace(/<meta[^>]*name=["']description["'][^>]*>\s*/gi, '');
+    out = out.replace(/<link[^>]*rel=["']canonical["'][^>]*>\s*/gi, '');
+    out = out.replace(/<meta property=["']og:[^"']*["'][^>]*>\s*/gi, '');
+    out = out.replace(/<meta name=["']twitter:[^"']*["'][^>]*>\s*/gi, '');
 
-        // 3. Sub-route alias normalization (301 redirect /tools/merge-pdf -> /tools/merge_pdf)
-        if (req.path.startsWith('/tools/')) {
-          const toolSlug = req.path.split('/')[2];
-          const matched = findToolByIdOrAlias(toolSlug);
-          if (matched && toolSlug !== matched.id) {
-            const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-            return res.redirect(301, `/tools/${matched.id}${query}`);
-          }
-        }
+    if (toolSchemaJson) {
+      out = out.replace(/<script type=["']application\/ld\+json["']>[\s\S]*?<\/script>\s*/gi, '');
+    }
 
-        let template = await fsPromises.readFile(path.join(distPath, 'index.html'), 'utf-8');
-        
-        // Accurate SSR Meta Tag injection based on route
-        let title = "PDF Toolkit Pro | Free Online PDF Tools & AI Workspace";
-        let desc = "Free online PDF tools to convert, merge, compress, edit, split, and sign PDFs securely in your browser. Fast, free, and no installation required.";
-        let url = `https://pdftoolkitpro.online${req.path}`;
-        let matchedTool: any = null;
-        let matchedToolSeo: any = null;
-        let matchedBlog: any = null;
-        
-        if (req.path === '/tools') {
-          title = "All Free Online PDF & Document Tools | PDF Toolkit Pro";
-          desc = "Browse all 40+ free online PDF, image, and conversion tools. Merge, edit, convert, OCR, and sign PDF files directly in your browser.";
-          url = "https://pdftoolkitpro.online/tools";
-        } else if (req.path.startsWith('/tools/')) {
-          const toolId = req.path.split('/')[2];
-          matchedTool = findToolByIdOrAlias(toolId);
-          if (matchedTool) {
-            matchedToolSeo = getToolSeoContent(matchedTool.id);
-            title = matchedToolSeo?.seoTitle || matchedTool.seoTitle || `${matchedTool.name} - Free Online PDF Tool | PDF Toolkit Pro`;
-            desc = matchedToolSeo?.seoDescription || matchedTool.seoDescription || matchedTool.description;
-            url = matchedToolSeo?.canonicalUrl || `https://pdftoolkitpro.online/tools/${matchedTool.id}`;
-          }
-        } else if (req.path.startsWith('/blog/')) {
-          const blogSlug = req.path.split('/')[2]?.toLowerCase();
-          matchedBlog = (db.blogPosts || []).find((b: any) => b.id.toLowerCase() === blogSlug) ||
-                        (db.blogPosts && db.blogPosts.length > 0 ? null : null);
-          if (!matchedBlog) {
-            const { initialBlogPosts } = await import('./src/data/blogData');
-            matchedBlog = initialBlogPosts.find((b: any) => b.id.toLowerCase() === blogSlug);
-          }
-          if (matchedBlog) {
-            title = `${matchedBlog.title} | PDF Toolkit Pro`;
-            desc = matchedBlog.excerpt || matchedBlog.title;
-            url = `https://pdftoolkitpro.online/blog/${matchedBlog.id}`;
-          }
-        } else if (req.path === '/blog') {
-          title = "PDF & Document Blog | PDF Toolkit Pro";
-          desc = "Read helpful guides, tutorials, and tips on managing, converting, merging, and editing PDF documents online.";
-          url = "https://pdftoolkitpro.online/blog";
-        } else if (req.path === '/about') {
-          title = "About Us | PDF Toolkit Pro - Free Online PDF & Document Suite";
-          desc = "Learn more about PDF Toolkit Pro, our mission for private in-browser document processing, and our free tools for students and professionals.";
-          url = "https://pdftoolkitpro.online/about";
-        } else if (req.path === '/privacy') {
-          title = "Privacy Policy | PDF Toolkit Pro - 100% Client-Side Privacy";
-          desc = "Read the PDF Toolkit Pro privacy policy. Your documents and files are never stored or uploaded to remote servers. Total privacy guaranteed.";
-          url = "https://pdftoolkitpro.online/privacy";
-        } else if (req.path === '/terms') {
-          title = "Terms of Service | PDF Toolkit Pro";
-          desc = "Terms of service and acceptable usage guidelines for PDF Toolkit Pro's free online document tools and browser utilities.";
-          url = "https://pdftoolkitpro.online/terms";
-        } else if (req.path === '/cookies') {
-          title = "Cookie Policy | PDF Toolkit Pro";
-          desc = "Information regarding cookies and local storage usage on PDF Toolkit Pro to ensure safe, customized document management.";
-          url = "https://pdftoolkitpro.online/cookies";
-        } else if (req.path === '/disclaimer') {
-          title = "Disclaimer & Warranties | PDF Toolkit Pro";
-          desc = "Read the official PDF Toolkit Pro disclaimer, limitations of liability, and document handling terms.";
-          url = "https://pdftoolkitpro.online/disclaimer";
-        } else if (req.path === '/contact' || req.path === '/tickets') {
-          title = "Contact & Helpdesk | PDF Toolkit Pro";
-          desc = "Get in touch with the PDF Toolkit Pro support team for inquiries, bug reports, and technical assistance.";
-          url = "https://pdftoolkitpro.online/contact";
-        } else if (req.path === '/docs') {
-          title = "Documentation & User Guides | PDF Toolkit Pro";
-          desc = "Access comprehensive guides, user tutorials, and privacy documentation for PDF Toolkit Pro tools.";
-          url = "https://pdftoolkitpro.online/docs";
-        } else if (req.path === '/converter') {
-          title = "Free Document & File Converter | PDF Toolkit Pro";
-          desc = "Convert PDF, Word, Excel, PowerPoint, and images instantly online for free. Fast, private, and no file size limits.";
-          url = "https://pdftoolkitpro.online/converter";
-        } else if (req.path === '/pricing') {
-          title = "Free Community Pledge & Pricing | PDF Toolkit Pro";
-          desc = "PDF Toolkit Pro is 100% free for all core PDF and document editing operations. Learn about our community supporter plans.";
-          url = "https://pdftoolkitpro.online/pricing";
-        } else if (req.path === '/donation') {
-          title = "Support PDF Toolkit Pro | Voluntary Server Donations";
-          desc = "Support PDF Toolkit Pro server costs and open-source document development with voluntary community contributions.";
-          url = "https://pdftoolkitpro.online/donation";
-        } else if (req.path.startsWith('/dashboard')) {
-          title = "My Dashboard | PDF Toolkit Pro";
-          desc = "Access your recent PDF files, favorite tools, and secure cloud workspace settings on PDF Toolkit Pro.";
-          url = "https://pdftoolkitpro.online/dashboard";
-        }
-
-        // Clean desc length to stay strictly within 110-155 characters for Bing & Google
-        if (desc && desc.length > 155) {
-          desc = desc.substring(0, 152).trim() + '...';
-        }
-        
-        const ogImage = `https://pdftoolkitpro.online/og-image.svg?title=${encodeURIComponent(title)}`;
-        
-        // Generate Schema.org structured data
-        let toolSchemaJson = '';
-        if (matchedTool) {
-          const schemaObj = generateToolSchema(matchedTool, matchedToolSeo);
-          toolSchemaJson = `\n    <script type="application/ld+json" id="schema-org-graph" data-rh="true">${JSON.stringify(schemaObj)}</script>`;
-        } else if (matchedBlog) {
-          const blogSchema = {
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            "headline": matchedBlog.title,
-            "description": desc,
-            "url": url,
-            "datePublished": matchedBlog.date || "2026-08-26",
-            "dateModified": matchedBlog.date || "2026-08-26",
-            "mainEntityOfPage": {
-              "@type": "WebPage",
-              "@id": url
-            },
-            "author": {
-              "@type": "Organization",
-              "name": "PDF Toolkit Pro Editorial Team"
-            },
-            "publisher": {
-              "@type": "Organization",
-              "name": "PDF Toolkit Pro",
-              "logo": {
-                "@type": "ImageObject",
-                "url": "https://pdftoolkitpro.online/logo.png"
-              }
-            },
-            "image": `https://pdftoolkitpro.online/og-image.svg?title=${encodeURIComponent(matchedBlog.title)}`
-          };
-          toolSchemaJson = `\n    <script type="application/ld+json" id="schema-org-graph" data-rh="true">${JSON.stringify(blogSchema)}</script>`;
-        }
-        
-        // Remove ALL existing title and meta description tags globally to prevent any duplicates
-        template = template.replace(/<title[^>]*>[\s\S]*?<\/title>\s*/gi, '');
-        template = template.replace(/<meta[^>]*name=["']description["'][^>]*>\s*/gi, '');
-        
-        // Remove ANY existing canonical tags first to prevent duplicates
-        template = template.replace(/<link[^>]*rel=["']canonical["'][^>]*>\s*/gi, '');
-        
-        // Remove existing duplicate OpenGraph/Twitter tags if any
-        template = template.replace(/<meta property=["']og:[^"']*["'][^>]*>\s*/gi, '');
-        template = template.replace(/<meta name=["']twitter:[^"']*["'][^>]*>\s*/gi, '');
-
-        // Remove any existing JSON-LD scripts if we are injecting a tool-specific or blog schema
-        if (toolSchemaJson) {
-          template = template.replace(/<script type=["']application\/ld\+json["']>[\s\S]*?<\/script>\s*/gi, '');
-        }
-
-        // Add clean single title + description + canonical + OpenGraph tags and Twitter card
-        const seoTags = `
+    // Add clean single title + description + canonical + OpenGraph tags and Twitter card
+    const seoTags = `
     <title data-rh="true">${title}</title>
     <meta data-rh="true" name="description" content="${desc}" />
     <link rel="canonical" href="${url}" />
@@ -1716,14 +1719,11 @@ OCR TEXT:
     <meta name="twitter:description" content="${desc}" />
     <meta name="twitter:image" content="${ogImage}" />
     <meta name="twitter:image:alt" content="${title}" />${toolSchemaJson}`;
-        
-        template = template.replace('</head>', `${seoTags}\n  </head>`);
-        
-        // Set HTTP Link Canonical Header (recognized immediately by Googlebot and all search engines)
-        res.setHeader('Link', `<${url}>; rel="canonical"`);
+    
+    out = out.replace('</head>', `${seoTags}\n  </head>`);
 
-        // Inject page-specific noscript fallback for search engine bots (Bing / Google)
-        let noscriptBotContent = `
+    // Inject page-specific noscript fallback for search engine bots (Bing / Google)
+    let noscriptBotContent = `
     <noscript>
       <div style="padding: 2rem; max-width: 1200px; margin: 0 auto; text-align: center; font-family: system-ui, -apple-system, sans-serif;">
         <h1 style="font-size: 2rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem;">${title}</h1>
@@ -1731,14 +1731,14 @@ OCR TEXT:
       </div>
     </noscript>`;
 
-        if (matchedTool) {
-          noscriptBotContent = `
+    if (matchedTool) {
+      noscriptBotContent = `
     <noscript>
       <div style="padding: 2rem; max-width: 1200px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif;">
         <nav aria-label="Breadcrumb" style="margin-bottom: 1rem; font-size: 0.9rem; color: #64748b;">
           <a href="/" style="color: #2563eb;">Home</a> &gt; <a href="/tools" style="color: #2563eb;">Tools</a> &gt; <span>${matchedTool.name}</span>
         </nav>
-        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem;">${title}</h1>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem;">${matchedToolSeo?.h1 || matchedTool.h1 || matchedTool.name}</h1>
         <p style="font-size: 1.1rem; color: #475569; max-width: 850px; line-height: 1.6; margin-bottom: 1.5rem;">${desc}</p>
         ${matchedToolSeo?.howToSteps && matchedToolSeo.howToSteps.length > 0 ? `
         <div style="text-align: left; margin: 2rem 0; background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0;">
@@ -1752,8 +1752,8 @@ OCR TEXT:
         </div>
       </div>
     </noscript>`;
-        } else if (matchedBlog) {
-          noscriptBotContent = `
+    } else if (matchedBlog) {
+      noscriptBotContent = `
     <noscript>
       <div style="padding: 2rem; max-width: 1200px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif;">
         <nav aria-label="Breadcrumb" style="margin-bottom: 1rem; font-size: 0.9rem; color: #64748b;">
@@ -1766,16 +1766,66 @@ OCR TEXT:
         </div>
       </div>
     </noscript>`;
-        }
-        template = template.replace(/<noscript>[\s\S]*?<\/noscript>/i, noscriptBotContent);
-        
-        res.send(template);
+    }
+
+    out = out.replace(/<noscript>[\s\S]*?<\/noscript>/i, noscriptBotContent);
+    return { html: out, canonicalUrl: url };
+  }
+
+  // ==========================================
+  // 5. VITE DEV SERVER OR STATIC SSR SERVING
+  // ==========================================
+
+  if (process.env.NODE_ENV !== 'production') {
+    // Mount Vite dev server in development mode
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+
+    // Custom HTML interceptor so dev server returns accurate SSR canonical header and tags
+    app.use(async (req, res, next) => {
+      if (req.method !== 'GET') return next();
+      if (
+        req.path.startsWith('/@') ||
+        req.path.startsWith('/src/') ||
+        req.path.startsWith('/node_modules/') ||
+        req.path.startsWith('/api/') ||
+        req.path.includes('.')
+      ) {
+        return next();
+      }
+
+      try {
+        const rawTemplate = await fsPromises.readFile(path.join(process.cwd(), 'index.html'), 'utf-8');
+        const viteTransformed = await vite.transformIndexHtml(req.url, rawTemplate);
+        const { html, canonicalUrl } = await buildSsrHtml(req.path, viteTransformed);
+        res.setHeader('Link', `<${canonicalUrl}>; rel="canonical"`);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.status(200).send(html);
+      } catch (e) {
+        next();
+      }
+    });
+
+    app.use(vite.middlewares);
+  } else {
+    // Serve compiled assets in production mode
+    const distPath = path.join(process.cwd(), 'dist');
+    app.use(express.static(distPath));
+
+    app.get('*', async (req, res) => {
+      try {
+        const template = await fsPromises.readFile(path.join(distPath, 'index.html'), 'utf-8');
+        const { html, canonicalUrl } = await buildSsrHtml(req.path, template);
+        res.setHeader('Link', `<${canonicalUrl}>; rel="canonical"`);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.status(200).send(html);
       } catch (err) {
         console.error(err);
         res.status(500).send("Internal Server Error");
       }
     });
-
   }
 
   app.listen(PORT, '0.0.0.0', () => {
