@@ -19,6 +19,7 @@ const PricingView = React.lazy(() => import('./components/PricingView'));
 const DonationView = React.lazy(() => import('./components/DonationView'));
 const ContactView = React.lazy(() => import('./components/ContactView'));
 const DocumentationView = React.lazy(() => import('./components/DocumentationView'));
+const DownloadView = React.lazy(() => import('./components/DownloadView'));
 const AdminView = React.lazy(() => import('./components/AdminView'));
 const InfoPagesView = React.lazy(() => import('./components/InfoPagesView'));
 const NotFoundView = React.lazy(() => import('./components/NotFoundView'));
@@ -89,6 +90,9 @@ function AppContent() {
     'terms',
     'disclaimer',
     'docs',
+    'download',
+    'downloads',
+    'desktop',
     'admin'
   ];
 
@@ -794,6 +798,8 @@ function AppContent() {
           />
         ) : activeTab === 'docs' ? (
           <DocumentationView />
+        ) : (activeTab === 'download' || activeTab === 'downloads' || activeTab === 'desktop') ? (
+          <DownloadView />
         ) : activeTab === 'admin' ? (
           <AdminView 
             user={user} 

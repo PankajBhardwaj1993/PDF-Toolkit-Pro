@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, ArrowRight, ShieldCheck, CheckCircle2, Globe, Sparkles, FileText, ExternalLink, Heart } from 'lucide-react';
+import { Mail, ArrowRight, ShieldCheck, CheckCircle2, Globe, Sparkles, FileText, ExternalLink, Heart, Monitor } from 'lucide-react';
 
 interface FooterProps {
   setActiveTab: (tab: string) => void;
@@ -208,6 +208,16 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   Add PDF Watermark
+                </a>
+              </li>
+              <li className="pt-1.5 border-t border-slate-200 dark:border-zinc-800">
+                <a 
+                  href="/download" 
+                  onClick={(e) => handleNav(e, 'download')}
+                  className="text-blue-600 dark:text-blue-400 font-bold hover:underline inline-flex items-center gap-1.5 no-underline"
+                >
+                  <Monitor className="h-3 w-3" />
+                  <span>Download Desktop App (.exe)</span>
                 </a>
               </li>
             </ul>

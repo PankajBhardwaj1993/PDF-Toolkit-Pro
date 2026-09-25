@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   FileText, Search, Sun, Moon, LogIn, User, Laptop, 
   Settings, LogOut, Ticket, Heart, CreditCard, Sparkles, X, Menu,
-  Compass, Zap, ArrowRight, Layers
+  Compass, Zap, ArrowRight, Layers, Monitor, Download
 } from 'lucide-react';
 import { User as UserType } from '../types';
 
@@ -146,6 +146,28 @@ export default function Navbar({
               }`}
             >
               Blog
+            </a>
+
+            <a
+              id="nav-download-tab"
+              href="/download"
+              onClick={(e) => {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                  e.preventDefault();
+                  handleNavClick('download');
+                }
+              }}
+              className={`text-xs lg:text-sm font-medium px-2.5 lg:px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap no-underline ${
+                activeTab === 'download' || activeTab === 'desktop'
+                  ? 'text-blue-600 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-500/15 font-bold border border-blue-500/20' 
+                  : 'text-slate-700 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400'
+              }`}
+            >
+              <Monitor className="h-3.5 w-3.5 text-blue-500" />
+              <span>Windows App</span>
+              <span className="hidden xl:inline-block px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider bg-blue-600 text-white rounded shadow-2xs">
+                .EXE
+              </span>
             </a>
 
             {user?.role === 'admin' && (
@@ -431,6 +453,29 @@ export default function Navbar({
                   <span>Blog & Guides</span>
                 </div>
                 <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+              </a>
+
+              <a
+                href="/download"
+                onClick={(e) => {
+                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                    e.preventDefault();
+                    handleNavClick('download');
+                  }
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer no-underline ${
+                  activeTab === 'download' || activeTab === 'desktop'
+                    ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold' 
+                    : 'text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800/50'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Monitor className="h-4.5 w-4.5 text-blue-500" />
+                  <span>Download Windows App (.exe)</span>
+                </div>
+                <span className="text-[10px] font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full uppercase">
+                  Free
+                </span>
               </a>
 
               {(!isDonationDisabled || user?.role === 'admin') && (

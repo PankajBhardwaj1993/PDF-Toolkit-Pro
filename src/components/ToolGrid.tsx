@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   FileText, Image as ImageIcon, FileSignature, Sparkles, Sliders, Type, Star, 
-  Search, ArrowRight, Zap, TrendingUp, Cpu, Compass, Briefcase, Layers, FileSpreadsheet, ArrowLeftRight
+  Search, ArrowRight, Zap, TrendingUp, Cpu, Compass, Briefcase, Layers, FileSpreadsheet, ArrowLeftRight, Monitor
 } from 'lucide-react';
 import { Tool, ToolCategory } from '../types';
 
@@ -110,6 +110,13 @@ export default function ToolGrid({
                 className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/15 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-white/10 cursor-pointer transition-colors no-underline"
               >
                 <span>Browse PDF Tools</span>
+              </a>
+              <a
+                href="/download"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-gradient-to-r from-indigo-500/30 to-purple-500/30 hover:from-indigo-500/40 hover:to-purple-500/40 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-indigo-400/30 cursor-pointer transition-all hover:-translate-y-0.5 no-underline"
+              >
+                <Monitor className="h-4 w-4 text-blue-300 shrink-0" />
+                <span>Download Windows .exe</span>
               </a>
             </div>
           </div>

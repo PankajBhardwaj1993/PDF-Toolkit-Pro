@@ -314,6 +314,34 @@ async function startServer() {
     res.json({ status: 'ok', time: new Date().toISOString() });
   });
 
+  // Windows Desktop App Executable (.exe) Direct Download
+  app.get('/api/download/windows-exe', (req, res) => {
+    const exePath = path.join(process.cwd(), 'release', 'win-unpacked', 'PDF Toolkit Pro.exe');
+    if (fs.existsSync(exePath)) {
+      res.setHeader('Content-Disposition', 'attachment; filename="PDF-Toolkit-Pro.exe"');
+      res.setHeader('Content-Type', 'application/vnd.microsoft.portable-executable');
+      return res.sendFile(exePath);
+    }
+    // Fallback: Redirect to GitHub releases
+    return res.redirect('https://github.com/PankajBhardwaj1993/PDF-Toolkit-Pro/releases');
+  });
+
+  // Windows Desktop App Portable Package (.zip) Direct Download
+  app.get('/api/download/windows-zip', (req, res) => {
+    const zipPath = path.join(process.cwd(), 'release', 'PDF-Toolkit-Pro-Windows-x64.zip');
+    if (fs.existsSync(zipPath)) {
+      res.setHeader('Content-Disposition', 'attachment; filename="PDF-Toolkit-Pro-Windows-x64.zip"');
+      res.setHeader('Content-Type', 'application/zip');
+      return res.sendFile(zipPath);
+    }
+    return res.redirect('https://github.com/PankajBhardwaj1993/PDF-Toolkit-Pro/releases');
+  });
+
+  // Shortcut redirect for /download/windows
+  app.get('/download/windows', (req, res) => {
+    res.redirect('/download');
+  });
+
   // Translation API
   app.post('/api/translate', async (req, res) => {
     try {
@@ -1598,6 +1626,10 @@ OCR TEXT:
       title = "PDF & Document Blog | PDF Toolkit Pro";
       desc = "Read helpful guides, tutorials, and tips on managing, converting, merging, and editing PDF documents online.";
       url = "https://pdftoolkitpro.online/blog";
+    } else if (reqPath === '/download' || reqPath === '/downloads' || reqPath === '/desktop') {
+      title = "Download PDF Toolkit Pro for Windows (.exe) | Free Desktop App";
+      desc = "Download the official PDF Toolkit Pro Windows desktop app (.exe). 100% offline, private, ultra-fast PDF, document and image processor for Windows 10 & 11.";
+      url = "https://pdftoolkitpro.online/download";
     } else if (reqPath === '/about') {
       title = "About Us | PDF Toolkit Pro - Free Online PDF & Document Suite";
       desc = "Learn more about PDF Toolkit Pro, our mission for private in-browser document processing, and our free tools for students and professionals.";
