@@ -291,7 +291,7 @@ async function translateText(text: string, targetLang: string): Promise<string> 
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
   // HTTP Strict Transport Security (HSTS) Header Middleware
   app.use((req, res, next) => {
@@ -1811,7 +1811,9 @@ OCR TEXT:
     app.use(vite.middlewares);
   } else {
     // Serve compiled assets in production mode
-    const distPath = path.join(process.cwd(), 'dist');
+    const distPath = fs.existsSync(path.join(process.cwd(), 'dist'))
+      ? path.join(process.cwd(), 'dist')
+      : (fs.existsSync(path.join(__dirname, 'index.html')) ? __dirname : path.join(process.cwd()));
     app.use(express.static(distPath));
 
     app.get('*', async (req, res) => {
