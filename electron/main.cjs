@@ -193,9 +193,9 @@ function createAppMenu() {
           }
         },
         {
-          label: 'GitHub Repository',
+          label: 'Contact Support',
           click: async () => {
-            await shell.openExternal('https://github.com/PankajBhardwaj1993/PDF-Toolkit-Pro');
+            await shell.openExternal('https://pdftoolkitpro.online/contact');
           }
         },
         { type: 'separator' },

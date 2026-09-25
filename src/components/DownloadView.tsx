@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { 
   Download, Monitor, HardDrive, ShieldCheck, Zap, Lock, Cpu, 
-  CheckCircle2, ArrowRight, ExternalLink, HelpCircle, Check, Copy, 
-  FileText, Sparkles, FolderArchive, Terminal, AlertCircle, RefreshCw
+  CheckCircle2, ArrowRight, HelpCircle, Check, Copy, 
+  FileText, Sparkles, FolderArchive, AlertCircle, RefreshCw
 } from 'lucide-react';
 import SEO from './SEO';
 
@@ -133,10 +133,10 @@ export default function DownloadView() {
         </div>
 
         {/* Download Action Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-10 relative z-10 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10 relative z-10 max-w-4xl mx-auto">
           
           {/* Card 1: Windows Installer (.exe) - Recommended */}
-          <div className="bg-white/10 backdrop-blur-md border-2 border-blue-500/50 hover:border-blue-400 rounded-2xl p-6 flex flex-col justify-between transition-all hover:shadow-xl hover:shadow-blue-500/10 relative group">
+          <div className="bg-white/10 backdrop-blur-md border-2 border-blue-500/50 hover:border-blue-400 rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all hover:shadow-xl hover:shadow-blue-500/10 relative group">
             <div className="absolute -top-3 right-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow">
               Recommended
             </div>
@@ -144,21 +144,21 @@ export default function DownloadView() {
               <div className="h-12 w-12 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
                 <Download className="h-6 w-6" />
               </div>
-              <h3 className="font-display font-bold text-lg text-white">
+              <h3 className="font-display font-bold text-lg sm:text-xl text-white">
                 Windows Executable (.exe)
               </h3>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                Direct executable app for Windows. Includes desktop shortcut support, tray launcher, and native PDF workflows.
+              <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                Direct executable app for Windows. Includes desktop shortcut support, tray launcher, and native offline PDF workflows.
               </p>
               <div className="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 space-y-1 font-mono">
                 <div>File: <span className="text-slate-200">PDF-Toolkit-Pro.exe</span></div>
                 <div>Size: <span className="text-slate-200">~235 MB</span></div>
-                <div>Arch: <span className="text-slate-200">x64 (64-bit)</span></div>
+                <div>Arch: <span className="text-slate-200">x64 (64-bit Windows 10 / 11)</span></div>
               </div>
             </div>
             <button
               onClick={() => handleDownload('exe', 'PDF-Toolkit-Pro.exe')}
-              className="mt-6 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-lg shadow-blue-600/30 cursor-pointer transition-all hover:-translate-y-0.5 active:translate-y-0"
+              className="mt-6 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-lg shadow-blue-600/30 cursor-pointer transition-all hover:-translate-y-0.5 active:translate-y-0"
             >
               <Download className="h-4 w-4" />
               <span>Download for Windows (.exe)</span>
@@ -166,59 +166,33 @@ export default function DownloadView() {
           </div>
 
           {/* Card 2: Portable ZIP Package */}
-          <div className="bg-white/5 backdrop-blur-md border border-white/10 hover:border-white/20 rounded-2xl p-6 flex flex-col justify-between transition-all hover:shadow-xl">
+          <div className="bg-white/10 backdrop-blur-md border border-white/15 hover:border-white/30 rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all hover:shadow-xl relative group">
+            <div className="absolute -top-3 right-4 bg-purple-600 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow">
+              Portable
+            </div>
             <div>
-              <div className="h-12 w-12 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center mb-4">
+              <div className="h-12 w-12 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
                 <FolderArchive className="h-6 w-6" />
               </div>
-              <h3 className="font-display font-bold text-lg text-white">
+              <h3 className="font-display font-bold text-lg sm:text-xl text-white">
                 Portable Package (.zip)
               </h3>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
                 No installation needed. Unzip and run directly from anywhere—ideal for USB pen drives, school PCs, or office laptops.
               </p>
               <div className="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 space-y-1 font-mono">
                 <div>File: <span className="text-slate-200">PDF-Toolkit-Pro-Windows-x64.zip</span></div>
                 <div>Size: <span className="text-slate-200">~223 MB</span></div>
-                <div>Type: <span className="text-slate-200">Portable Archive</span></div>
+                <div>Type: <span className="text-slate-200">Standalone Portable Archive</span></div>
               </div>
             </div>
             <button
               onClick={() => handleDownload('zip', 'PDF-Toolkit-Pro-Windows-x64.zip')}
-              className="mt-6 w-full flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white font-bold text-sm py-3 px-4 rounded-xl border border-white/10 cursor-pointer transition-all hover:-translate-y-0.5 active:translate-y-0"
+              className="mt-6 w-full flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white font-bold text-sm py-3.5 px-4 rounded-xl border border-white/15 cursor-pointer transition-all hover:-translate-y-0.5 active:translate-y-0"
             >
               <Download className="h-4 w-4" />
               <span>Download Portable (.zip)</span>
             </button>
-          </div>
-
-          {/* Card 3: GitHub Open Source Releases */}
-          <div className="bg-white/5 backdrop-blur-md border border-white/10 hover:border-white/20 rounded-2xl p-6 flex flex-col justify-between transition-all hover:shadow-xl">
-            <div>
-              <div className="h-12 w-12 rounded-xl bg-slate-800 text-slate-200 flex items-center justify-center mb-4">
-                <Terminal className="h-6 w-6" />
-              </div>
-              <h3 className="font-display font-bold text-lg text-white">
-                GitHub Repository
-              </h3>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                Access the full open-source codebase, view automated GitHub Actions builds, verify commits, or build from source.
-              </p>
-              <div className="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 space-y-1 font-mono">
-                <div>Branch: <span className="text-slate-200">main</span></div>
-                <div>CI/CD: <span className="text-slate-200">GitHub Actions (Windows)</span></div>
-                <div>License: <span className="text-slate-200">Open Source</span></div>
-              </div>
-            </div>
-            <a
-              href="https://github.com/PankajBhardwaj1993/PDF-Toolkit-Pro"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm py-3 px-4 rounded-xl border border-slate-700 cursor-pointer transition-all hover:-translate-y-0.5 active:translate-y-0 no-underline"
-            >
-              <span>View on GitHub</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
           </div>
 
         </div>
@@ -389,7 +363,7 @@ export default function DownloadView() {
             Integrity &amp; Security Verification
           </h3>
           <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-            All executables are built directly from open-source code and are 100% free of adware, spyware, and telemetry trackers.
+            All executables are rigorously scanned and are 100% free of adware, spyware, and third-party trackers.
           </p>
 
           <div className="p-3 bg-slate-50 dark:bg-zinc-800/50 rounded-xl border border-slate-200/80 dark:border-zinc-700/50 space-y-1.5">
@@ -417,7 +391,7 @@ export default function DownloadView() {
             </p>
             <p className="flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-              <span>Full source code available under open license on GitHub.</span>
+              <span>Verified 100% clean, virus-free, and ad-free release.</span>
             </p>
           </div>
         </div>
@@ -464,7 +438,7 @@ export default function DownloadView() {
               How do I get updates when a new version comes out?
             </h4>
             <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-              You can simply revisit this Download page (<code className="text-blue-500">pdftoolkitpro.online/download</code>) or star our GitHub repository to get notifications about new releases.
+              You can simply revisit this Download page (<code className="text-blue-500">pdftoolkitpro.online/download</code>) to check for and download the latest updates anytime.
             </p>
           </div>
         </div>

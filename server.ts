@@ -322,8 +322,8 @@ async function startServer() {
       res.setHeader('Content-Type', 'application/vnd.microsoft.portable-executable');
       return res.sendFile(exePath);
     }
-    // Fallback: Redirect to GitHub releases
-    return res.redirect('https://github.com/PankajBhardwaj1993/PDF-Toolkit-Pro/releases');
+    // Fallback if file not yet bundled
+    return res.status(404).json({ error: 'Desktop application (.exe) is being updated. Please try again shortly.' });
   });
 
   // Windows Desktop App Portable Package (.zip) Direct Download
@@ -334,7 +334,7 @@ async function startServer() {
       res.setHeader('Content-Type', 'application/zip');
       return res.sendFile(zipPath);
     }
-    return res.redirect('https://github.com/PankajBhardwaj1993/PDF-Toolkit-Pro/releases');
+    return res.status(404).json({ error: 'Desktop portable package (.zip) is being updated. Please try again shortly.' });
   });
 
   // Shortcut redirect for /download/windows
