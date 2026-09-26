@@ -1281,7 +1281,6 @@ OCR TEXT:
     res.status(200);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Robots-Tag', 'noindex');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     
     const publicAds = path.join(process.cwd(), 'public', 'ads.txt');
