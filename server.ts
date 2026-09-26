@@ -1364,7 +1364,6 @@ importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')`);
   // Serve sitemap-images.xml
   app.get('/sitemap-images.xml', (req, res) => {
     res.type('application/xml');
-    res.setHeader('X-Robots-Tag', 'noindex, follow');
     const activeTools = allToolsList.filter(tool => !tool.hidden && !tool.disabled);
     const toolUrls = activeTools.map(t => ({
       loc: `https://pdftoolkitpro.online/tools/${getToolSlug(t)}`,
@@ -1379,7 +1378,6 @@ importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')`);
   // Serve sitemap-videos.xml
   app.get('/sitemap-videos.xml', (req, res) => {
     res.type('application/xml');
-    res.setHeader('X-Robots-Tag', 'noindex, follow');
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n  <!-- Video sitemap structure ready for future tutorials -->\n</urlset>`;
     res.send(xml);
   });
@@ -1389,7 +1387,6 @@ importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')`);
     res.status(200);
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Robots-Tag', 'noindex, follow');
     
     const staticUrls = [
       '/', '/tools', '/converter', '/blog', '/pricing', '/donation', '/docs', '/contact', '/about', '/privacy', '/cookies', '/terms', '/disclaimer'
