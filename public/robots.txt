@@ -3,6 +3,8 @@ Allow: /
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemap*.xml
+Allow: /api/config
+Allow: /api/auth/me
 Disallow: /admin
 Disallow: /api/
 

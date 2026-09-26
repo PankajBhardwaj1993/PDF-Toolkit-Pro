@@ -1302,7 +1302,6 @@ OCR TEXT:
     res.status(200);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Robots-Tag', 'noindex');
     const robotsPath = path.join(process.cwd(), 'public', 'robots.txt');
     const distRobotsPath = path.join(process.cwd(), 'dist', 'robots.txt');
     if (fs.existsSync(robotsPath)) {

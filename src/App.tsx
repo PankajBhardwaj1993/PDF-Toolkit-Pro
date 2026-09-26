@@ -596,15 +596,7 @@ function AppContent() {
                     "Sign PDF",
                     "Draw Signature",
                     "Password Protection"
-                  ],
-                  "aggregateRating": {
-                    "@type": "AggregateRating",
-                    "ratingValue": "4.9",
-                    "ratingCount": "1248",
-                    "reviewCount": "1248",
-                    "bestRating": "5",
-                    "worstRating": "1"
-                  }
+                  ]
                 },
                 {
                   "@type": "FAQPage",

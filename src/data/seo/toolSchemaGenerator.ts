@@ -95,15 +95,7 @@ export function generateToolSchema(tool: ToolBasicInfo, seoData?: ToolSeoContent
         "priceCurrency": "USD",
         "availability": "https://schema.org/InStock"
       },
-      "featureList": featureList,
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "ratingCount": "142",
-        "reviewCount": "142",
-        "bestRating": "5",
-        "worstRating": "1"
-      }
+      "featureList": featureList
     },
 
     // 5. BreadcrumbList
