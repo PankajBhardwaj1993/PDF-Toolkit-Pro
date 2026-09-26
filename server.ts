@@ -1343,11 +1343,11 @@ OCR TEXT:
       return res.send(fs.readFileSync(distSwPath, 'utf-8'));
     }
     res.send(`self.options = {
-    "domain": "5gvci.com",
-    "zoneId": 11897059
+    "domain": "3nbf4.com",
+    "zoneId": 11899514
 }
 self.lary = ""
-importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')`);
+importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')`);
   });
 
   // Dynamic OG image endpoint
