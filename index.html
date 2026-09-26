@@ -44,6 +44,16 @@
     <!-- Bing Webmaster Verification -->
     <meta name="msvalidate.01" content="2999381AFC1C190810593353997BC842" />
 
+    <!-- Monetag Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(err) {
+            console.warn('Monetag SW registration:', err);
+          });
+        });
+      }
+    </script>
   </head>
   <body>
     <!-- Semantic Directory for Search Engines and Non-JS Crawlers -->

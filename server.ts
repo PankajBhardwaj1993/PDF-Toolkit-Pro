@@ -1330,6 +1330,28 @@ OCR TEXT:
     res.send(`<?xml version="1.0"?>\n<users>\n\t<user>2999381AFC1C190810593353997BC842</user>\n</users>`);
   });
 
+  // Serve Monetag Service Worker (/sw.js)
+  app.get(['/sw.js', '/sw.js/', '/service-worker.js'], (req, res) => {
+    res.status(200);
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Service-Worker-Allowed', '/');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-cache');
+    const swPath = path.join(process.cwd(), 'public', 'sw.js');
+    const distSwPath = path.join(process.cwd(), 'dist', 'sw.js');
+    if (fs.existsSync(swPath)) {
+      return res.send(fs.readFileSync(swPath, 'utf-8'));
+    } else if (fs.existsSync(distSwPath)) {
+      return res.send(fs.readFileSync(distSwPath, 'utf-8'));
+    }
+    res.send(`self.options = {
+    "domain": "5gvci.com",
+    "zoneId": 11896931
+}
+self.lary = ""
+importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')`);
+  });
+
   // Dynamic OG image endpoint
   app.get('/og-image.svg', (req, res) => {
     const title = typeof req.query.title === 'string' ? req.query.title : 'PDF Toolkit Pro';
