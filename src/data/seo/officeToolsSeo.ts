@@ -163,9 +163,9 @@ export const officeToolsSeo: Record<string, ToolSeoContent> = {
     ],
     relatedTools: [
       { id: 'excel_to_pdf', title: 'Excel to PDF', anchor: 'Convert updated Excel spreadsheets back into PDF' },
-      { id: 'excel_editor', title: 'Excel Editor Online', anchor: 'Edit and analyze spreadsheets directly in your browser' },
       { id: 'pdf_to_word', title: 'PDF to Word', anchor: 'Convert text-heavy documents to editable Word files' },
-      { id: 'pdf_ocr', title: 'PDF OCR', anchor: 'Extract text from scanned document images' }
+      { id: 'pdf_ocr', title: 'PDF OCR', anchor: 'Extract text from scanned document images' },
+      { id: 'protect_pdf', title: 'Protect PDF', anchor: 'Secure your financial spreadsheets with encryption' }
     ]
   },
 
@@ -219,7 +219,7 @@ export const officeToolsSeo: Record<string, ToolSeoContent> = {
     ],
     relatedTools: [
       { id: 'pdf_to_excel', title: 'PDF to Excel', anchor: 'Extract PDF data tables back into editable spreadsheets' },
-      { id: 'excel_editor', title: 'Excel Editor Online', anchor: 'Edit and manage spreadsheet data in your browser' },
+      { id: 'compress_pdf', title: 'Compress PDF', anchor: 'Reduce file size of your converted spreadsheet PDF' },
       { id: 'protect_pdf', title: 'Protect PDF', anchor: 'Encrypt your financial PDF report with a password' },
       { id: 'merge_pdf', title: 'Merge PDF', anchor: 'Combine multiple spreadsheet reports into one document' }
     ]
@@ -446,118 +446,6 @@ export const officeToolsSeo: Record<string, ToolSeoContent> = {
       { id: 'compress_pdf', title: 'Compress PDF', anchor: 'Reduce file size of your photo-heavy PDF document' },
       { id: 'crop_image', title: 'Crop Image Online', anchor: 'Crop edges and straighten photos before converting' },
       { id: 'merge_pdf', title: 'Merge PDF', anchor: 'Combine your image PDF with other documents' }
-    ]
-  },
-
-  // 22. WORD EDITOR ONLINE
-  word_editor: {
-    id: 'word_editor',
-    primaryKeyword: 'online Word editor',
-    secondaryKeywords: ['Word editor online', 'edit DOCX online', 'free Word processor', 'online document editor', 'edit Word documents free'],
-    seoTitle: 'Online Word Editor – Edit DOCX Documents in Your Browser Free',
-    seoDescription: 'Edit Word documents (DOCX, DOC, RTF) online for free. Rich text formatting, table insertion, font styling, and export to DOCX or PDF in your browser.',
-    canonicalUrl: 'https://pdftoolkitpro.online/tools/word_editor',
-    h1: 'Online Word Editor',
-    intro: 'Create and edit Microsoft Word documents directly in your web browser. Enjoy rich text formatting, typography controls, bulleted lists, and instant export to DOCX or PDF with zero software installation.',
-    whatIsTitle: 'What Is an Online Word Editor?',
-    whatIsContent: [
-      'An online Word editor is a browser-based word processing workstation that allows you to draft, edit, and format text documents without installing Microsoft Office or paid desktop software.',
-      'With support for standard DOCX styling, headers, lists, alignment, font colors, and table structures, our editor lets you work on resumes, letters, contracts, and meeting notes from any computer or tablet.'
-    ],
-    howToTitle: 'How to Use the Online Word Editor',
-    howToSteps: [
-      { step: 1, title: 'Open or Create Document', description: 'Upload an existing DOCX file or start typing directly in the blank editor canvas.' },
-      { step: 2, title: 'Format Text & Typography', description: 'Apply headings (H1-H3), bold, italic, underline, custom fonts, colors, and alignments.' },
-      { step: 3, title: 'Insert Tables & Lists', description: 'Add bulleted lists, numbered sequences, blockquotes, and structured data tables.' },
-      { step: 4, title: 'Export to DOCX or PDF', description: 'Save your completed document as a standard Microsoft Word file or compile directly to PDF.' }
-    ],
-    featuresTitle: 'Features of Our Online Word Editor',
-    features: [
-      { title: 'Full Rich Text Suite', description: 'Comprehensive formatting toolbar with font family selection, sizing, bold, italic, strike, and text colors.' },
-      { title: 'DOCX & PDF Export', description: 'Download your finalized work as an open Microsoft Word (.docx) file or a locked, printable PDF.' },
-      { title: 'Zero Installation Required', description: 'Runs 100% in your web browser on Windows, Mac, Linux, Chromebooks, and iPad.' },
-      { title: 'Private & Local Processing', description: 'Your articles, novel drafts, and business letters remain private on your device.' }
-    ],
-    useCasesTitle: 'Who Can Use the Online Word Editor?',
-    useCases: [
-      { title: 'Students & Writers', description: 'Draft essays, term papers, and creative writing projects from any public or personal computer.' },
-      { title: 'Job Seekers', description: 'Quickly tailor your resume or cover letter for job openings without paid office subscriptions.' },
-      { title: 'Small Business Owners', description: 'Create professional service agreements, meeting agendas, and business letters on the fly.' }
-    ],
-    tipsTitle: 'Tips for Online Word Processing',
-    tips: [
-      'Proofread your writing for clarity and concise formatting before exporting.',
-      'Export directly to PDF if you plan to email the document to clients to lock in formatting.'
-    ],
-    securityTitle: 'Privacy and Confidentiality',
-    securityContent: 'All document editing and text operations occur in your local browser sandbox. Your drafts and documents are never uploaded to remote servers.',
-    faqs: [
-      { question: 'Is this online Word editor free?', answer: 'Yes! PDF Toolkit Pro provides a completely free word editor with no subscription limits or hidden paywalls.' },
-      { question: 'Can I open and edit existing .docx files?', answer: 'Yes, you can upload existing DOCX and RTF files, make edits, and download the updated version.' },
-      { question: 'Can I export my document as a PDF directly?', answer: 'Yes, you can download your document as either an editable DOCX file or a formatted PDF.' },
-      { question: 'Does this editor work on Chromebooks and iPads?', answer: 'Yes, it works smoothly on any device equipped with a modern web browser.' }
-    ],
-    relatedTools: [
-      { id: 'word_to_pdf', title: 'Word to PDF', anchor: 'Convert completed Word documents to standard PDF' },
-      { id: 'text_to_speech', title: 'Text to Speech', anchor: 'Listen to your documents read aloud' },
-      { id: 'pdf_ocr', title: 'PDF OCR', anchor: 'Extract text from scanned documents' },
-      { id: 'excel_editor', title: 'Excel Editor Online', anchor: 'Edit and manage spreadsheet data online' }
-    ]
-  },
-
-  // 23. EXCEL EDITOR ONLINE
-  excel_editor: {
-    id: 'excel_editor',
-    primaryKeyword: 'Excel editor online',
-    secondaryKeywords: ['online Excel editor', 'edit XLSX online', 'free spreadsheet editor', 'online spreadsheet', 'edit CSV online free'],
-    seoTitle: 'Excel Editor Online – Edit XLSX & CSV Spreadsheets for Free',
-    seoDescription: 'View and edit Excel spreadsheets (XLSX, XLS, CSV) online for free. Formula calculations, cell formatting, column sorting, and instant export.',
-    canonicalUrl: 'https://pdftoolkitpro.online/tools/excel_editor',
-    h1: 'Excel Editor Online',
-    intro: 'Open, edit, and analyze Microsoft Excel spreadsheets (XLSX, XLS, and CSV) directly in your browser. Perform calculations, sort columns, format cells, and export with zero software installation.',
-    whatIsTitle: 'What Is an Online Excel Editor?',
-    whatIsContent: [
-      'An online Excel editor is a lightweight spreadsheet workstation that allows you to inspect, update, and manipulate grid data without needing a paid Microsoft Office license or desktop installation.',
-      'With support for arithmetic formulas, row/column insertion, cell formatting, search & replace, and sorting, our editor makes managing accounting ledgers, inventory logs, and customer lists effortless.'
-    ],
-    howToTitle: 'How to Edit Excel Spreadsheets Online',
-    howToSteps: [
-      { step: 1, title: 'Upload Spreadsheet', description: 'Drag and drop your XLSX, XLS, or CSV file or create a blank grid.' },
-      { step: 2, title: 'Edit Cells & Enter Formulas', description: 'Type data into cells, use arithmetic calculations, and format headers.' },
-      { step: 3, title: 'Sort, Filter & Format', description: 'Rearrange rows, apply currency or decimal formatting, and adjust column widths.' },
-      { step: 4, title: 'Download Updated File', description: 'Export your modified spreadsheet as a standard XLSX workbook or CSV file.' }
-    ],
-    featuresTitle: 'Features of Our Online Excel Editor',
-    features: [
-      { title: 'Interactive Data Grid', description: 'Fast, responsive grid navigation with keyboard shortcuts, multi-cell selection, and copy-paste.' },
-      { title: 'XLSX, XLS & CSV Compatibility', description: 'Seamlessly opens and exports industry-standard spreadsheet formats.' },
-      { title: 'Search & Replace Tools', description: 'Find and replace values across thousands of cells with exact matching and case controls.' },
-      { title: 'Local Privacy Execution', description: 'All calculations run in client-side memory; your financial data is never sent to cloud servers.' }
-    ],
-    useCasesTitle: 'Who Needs an Online Excel Editor?',
-    useCases: [
-      { title: 'Accountants & Bookkeepers', description: 'Quickly review and adjust client ledger entries and expense logs on any computer.' },
-      { title: 'Marketers & Data Analysts', description: 'Clean up CSV email lists, customer lead data, and survey responses before importing into CRM tools.' },
-      { title: 'E-commerce Store Owners', description: 'Update product inventory prices, SKU codes, and shipping weights in bulk.' }
-    ],
-    tipsTitle: 'Tips for Editing Spreadsheets Online',
-    tips: [
-      'Export to PDF using our Excel to PDF tool if you need to distribute an unalterable financial summary to stakeholders.',
-      'Use CSV format when preparing data for database imports or CRM platforms.'
-    ],
-    securityTitle: 'Confidential Financial Privacy',
-    securityContent: 'All spreadsheet cells and calculations execute strictly in your local browser sandbox with zero server data retention.',
-    faqs: [
-      { question: 'Is this online Excel editor free?', answer: 'Yes! PDF Toolkit Pro offers 100% free spreadsheet editing with no subscription fees or cell limits.' },
-      { question: 'Can I open large CSV files?', answer: 'Yes, our editor is optimized to load and navigate large CSV and XLSX datasets quickly.' },
-      { question: 'Can I export my changes back to an .xlsx file?', answer: 'Yes, you can save and download your work as standard Microsoft Excel (.xlsx) or CSV files.' },
-      { question: 'Is my financial data uploaded to external servers?', answer: 'No. All spreadsheet parsing and editing occurs locally on your machine.' }
-    ],
-    relatedTools: [
-      { id: 'excel_to_pdf', title: 'Excel to PDF', anchor: 'Convert finished spreadsheets into formatted PDF reports' },
-      { id: 'pdf_to_excel', title: 'PDF to Excel', anchor: 'Extract tables from PDF documents into editable spreadsheets' },
-      { id: 'word_editor', title: 'Online Word Editor', anchor: 'Draft and edit Word documents in your browser' },
-      { id: 'qr_generator', title: 'QR Code Generator', anchor: 'Generate QR codes from links or text' }
     ]
   }
 };

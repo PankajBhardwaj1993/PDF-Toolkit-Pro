@@ -203,7 +203,6 @@ export default function ToolGrid({
                       {/* Category color themed icons */}
                       <div className={`flex h-8 w-8 items-center justify-center rounded-lg text-white shrink-0 ${
                         tool.id === 'online_pdf_editor' ? 'bg-gradient-to-tr from-emerald-700 to-teal-600 shadow-sm' :
-                        tool.id === 'excel_editor' ? 'bg-gradient-to-tr from-emerald-700 to-green-600 shadow-sm' :
                         tool.id === 'batch_processor' ? 'bg-gradient-to-tr from-indigo-600 to-violet-600 shadow-sm' :
                         tool.id === 'passport_photo' ? 'bg-gradient-to-tr from-sky-500 to-blue-600' :
                         tool.category === 'office' ? 'bg-gradient-to-tr from-blue-700 via-indigo-700 to-blue-600' :
@@ -214,9 +213,7 @@ export default function ToolGrid({
                         tool.category === 'text' ? 'bg-amber-500' :
                         'bg-slate-600'
                       }`}>
-                        {tool.id === 'excel_editor' ? (
-                          <FileSpreadsheet className="h-4 w-4" />
-                        ) : tool.id === 'batch_processor' ? (
+                        {tool.id === 'batch_processor' ? (
                           <Layers className="h-4 w-4" />
                         ) : tool.category === 'office' ? (
                           <Briefcase className="h-4 w-4" />

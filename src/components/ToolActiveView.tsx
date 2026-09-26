@@ -26,8 +26,6 @@ const TextToSpeechWorkstation = React.lazy(() => import('./TextToSpeechWorkstati
 const GrammarWorkstation = React.lazy(() => import('./GrammarWorkstation'));
 const MergePdfWorkstation = React.lazy(() => import('./MergePdfWorkstation'));
 const CanonicalTestWorkstation = React.lazy(() => import('./CanonicalTestWorkstation'));
-const WordEditorWorkstation = React.lazy(() => import('./WordEditorWorkstation'));
-const ExcelEditorWorkstation = React.lazy(() => import('./ExcelEditorWorkstation'));
 const PdfMetadataEditorWorkstation = React.lazy(() => import('./PdfMetadataEditorWorkstation'));
 const BatchProcessorWorkstation = React.lazy(() => import('./BatchProcessorWorkstation'));
 const PdfOcrWorkstation = React.lazy(() => import('./PdfOcrWorkstation'));
@@ -827,28 +825,6 @@ export default function ToolActiveView({ toolId, onBack, user, onAddRecentFile }
         </div>
         <Suspense fallback={<PageSkeleton />}>
           <PassportPhotoWorkstation onAddRecentFile={onAddRecentFile} user={user} onBackToTools={onBack} />
-        </Suspense>
-        <ToolSeoFooter tool={tool} />
-      </div>
-    );
-  }
-
-  if (toolId === 'excel_editor' || toolId === 'excel-editor' || toolId === 'excel' || toolId === 'ms_excel' || toolId === 'ms-excel' || toolId === 'spreadsheet' || toolId === 'spreadsheet_editor') {
-    return (
-      <div className="py-4 px-2 sm:px-4 lg:px-6 xl:px-10 w-full max-w-[1850px] mx-auto space-y-4">
-        <Suspense fallback={<PageSkeleton />}>
-          <ExcelEditorWorkstation onAddRecentFile={onAddRecentFile} user={user} onBackToTools={onBack} />
-        </Suspense>
-        <ToolSeoFooter tool={tool} />
-      </div>
-    );
-  }
-
-  if (toolId === 'word_editor' || toolId === 'word-editor' || toolId === 'ms_word' || toolId === 'ms-word' || toolId === 'doc_tool' || toolId === 'word') {
-    return (
-      <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-12 w-full max-w-[1850px] mx-auto space-y-4">
-        <Suspense fallback={<PageSkeleton />}>
-          <WordEditorWorkstation onAddRecentFile={onAddRecentFile} user={user} onBackToTools={onBack} />
         </Suspense>
         <ToolSeoFooter tool={tool} />
       </div>

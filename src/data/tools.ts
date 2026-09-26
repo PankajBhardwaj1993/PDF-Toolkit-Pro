@@ -400,60 +400,6 @@ export const allToolsList: Tool[] = [
     ]
   },
 
-  // 14. EXCEL EDITOR
-  {
-    id: 'excel_editor',
-    name: 'Excel Pro',
-    description: 'High-performance Excel spreadsheet editor with virtualized engine capable of handling 300,000 to 500,000+ rows smoothly with formulas, charts, and instant .xlsx export.',
-    category: 'office',
-    icon: 'FileSpreadsheet',
-    popular: true,
-    h1: 'Online Excel Spreadsheet Editor',
-    seoTitle: 'Free Online Excel Editor – Edit XLSX & CSV Files | PDF Toolkit Pro',
-    seoDescription: 'Open, edit, and analyze Excel (XLSX, CSV) spreadsheets with high performance in your browser. Full formula support, charts, and export.',
-    seoKeywords: [
-      'online Excel editor',
-      'edit Excel online',
-      'XLSX editor',
-      'spreadsheet editor',
-      'open Excel in browser',
-      'free spreadsheet tool'
-    ],
-    faqs: [
-      {
-        question: 'Can this editor handle large Excel files with hundreds of thousands of rows?',
-        answer: 'Yes! Our high-performance virtualized grid easily handles datasets with up to 500,000 rows with 60 FPS scrolling and instant search.'
-      }
-    ]
-  },
-
-  // 15. WORD EDITOR
-  {
-    id: 'word_editor',
-    name: 'MS Word Document Editor',
-    description: 'Create new Word documents (.docx) or open and edit existing DOCX/DOC files with a full Microsoft Word ribbon interface.',
-    category: 'office',
-    icon: 'FileText',
-    popular: true,
-    h1: 'Online Word Document Editor',
-    seoTitle: 'Free Online Word Editor – Create & Edit DOCX Files | PDF Toolkit Pro',
-    seoDescription: 'Create new Word documents or open and edit existing DOCX files online for free. Full formatting ribbon, images, tables, and export options.',
-    seoKeywords: [
-      'online Word editor',
-      'edit Word online',
-      'DOCX editor',
-      'edit Word document',
-      'create DOCX online',
-      'free Word document editor'
-    ],
-    faqs: [
-      {
-        question: 'Can I open and save standard Microsoft Word DOCX files?',
-        answer: 'Yes, you can upload existing DOCX files, make edits with rich styling, fonts, tables, and images, and save them directly as valid DOCX files.'
-      }
-    ]
-  },
-
   // 16. COMPRESS IMAGE
   {
     id: 'compress_image',
@@ -1013,8 +959,6 @@ export const TOOL_ALIASES: Record<string, string> = {
   'protect-pdf': 'protect_pdf',
   'unlock-pdf': 'unlock_pdf',
   'edit-pdf-metadata': 'edit_pdf_metadata',
-  'excel-editor': 'excel_editor',
-  'word-editor': 'word_editor',
   'compress-image': 'compress_image',
   'resize-image': 'resize_image',
   'convert-image': 'convert_image',

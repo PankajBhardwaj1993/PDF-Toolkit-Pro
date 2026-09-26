@@ -445,7 +445,7 @@ export const imageAiToolsSeo: Record<string, ToolSeoContent> = {
     relatedTools: [
       { id: 'pdf_to_word', title: 'PDF to Word', anchor: 'Convert recognized documents into editable Word files' },
       { id: 'rotate_pdf', title: 'Rotate PDF', anchor: 'Orient upside-down scans before running OCR' },
-      { id: 'word_editor', title: 'Online Word Editor', anchor: 'Edit and format recognized document text' },
+      { id: 'online_pdf_editor', title: 'Online PDF Editor', anchor: 'Annotate and edit recognized document text' },
       { id: 'text_to_speech', title: 'Text to Speech', anchor: 'Listen to extracted document text read aloud' }
     ]
   },
@@ -500,7 +500,7 @@ export const imageAiToolsSeo: Record<string, ToolSeoContent> = {
     ],
     relatedTools: [
       { id: 'pdf_ocr', title: 'PDF OCR', anchor: 'Extract text from scanned PDFs to read with text to speech' },
-      { id: 'word_editor', title: 'Online Word Editor', anchor: 'Draft and edit articles before listening' },
+      { id: 'compress_pdf', title: 'Compress PDF', anchor: 'Compress PDF documents before listening' },
       { id: 'pdf_to_word', title: 'PDF to Word', anchor: 'Convert documents into editable text files' },
       { id: 'online_pdf_editor', title: 'Online PDF Editor', anchor: 'Add text directly onto PDF pages' }
     ]
