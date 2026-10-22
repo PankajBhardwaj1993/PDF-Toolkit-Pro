@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   FileText, Image as ImageIcon, FileSignature, Sparkles, Sliders, Type, Star, 
-  Search, ArrowRight, Compass, Briefcase, Layers, FileSpreadsheet, ArrowLeftRight
+  Search, ArrowRight, Compass, Briefcase, Layers, FileSpreadsheet, ArrowLeftRight, Film
 } from 'lucide-react';
 import { Tool, ToolCategory } from '../types';
 
@@ -188,6 +188,7 @@ export default function ToolGrid({
                         tool.id === 'online_pdf_editor' ? 'bg-gradient-to-tr from-emerald-700 to-teal-600 shadow-sm' :
                         tool.id === 'batch_processor' ? 'bg-gradient-to-tr from-indigo-600 to-violet-600 shadow-sm' :
                         tool.id === 'passport_photo' ? 'bg-gradient-to-tr from-sky-500 to-blue-600' :
+                        tool.id === 'image_to_video' ? 'bg-gradient-to-tr from-indigo-600 to-pink-600 shadow-sm' :
                         tool.category === 'office' ? 'bg-gradient-to-tr from-blue-700 via-indigo-700 to-blue-600' :
                         tool.category === 'pdf' ? 'bg-rose-500' :
                         tool.category === 'image' ? 'bg-sky-500' :
@@ -198,6 +199,8 @@ export default function ToolGrid({
                       }`}>
                         {tool.id === 'batch_processor' ? (
                           <Layers className="h-4 w-4" />
+                        ) : tool.id === 'image_to_video' ? (
+                          <Film className="h-4 w-4" />
                         ) : tool.category === 'office' ? (
                           <Briefcase className="h-4 w-4" />
                         ) : tool.category === 'pdf' ? (

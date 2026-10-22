@@ -531,6 +531,62 @@ export const allToolsList: Tool[] = [
     ]
   },
 
+  // 21. IMAGE TO VIDEO CONVERTER
+  {
+    id: 'image_to_video',
+    name: 'Image to Video',
+    description: 'Convert photos and images to MP4 video with background music, pan/zoom motion effects, and cinematic transitions.',
+    category: 'image',
+    icon: 'Film',
+    popular: true,
+    h1: 'Image to Video Converter Online',
+    seoTitle: 'Free Image to Video Converter Online – Photos to MP4 with Music | PDF Toolkit Pro',
+    seoDescription: 'Convert photos and image files into high-definition MP4 video online for free. Add background music, zoom & pan effects, transitions, and export without watermark.',
+    seoKeywords: [
+      'image to video',
+      'photo to video',
+      'convert image to video',
+      'convert image to mp4',
+      'picture to video maker',
+      'image slideshow with music',
+      'free image to video converter',
+      'photo video maker online',
+      'jpg to mp4 converter',
+      'ken burns effect online'
+    ],
+    features: [
+      'Convert single images or multiple photos into animated MP4 videos',
+      'Add background music (MP3, WAV, AAC, M4A, OGG, FLAC) with volume sync',
+      'Ken Burns Zoom effects: Zoom In/Out Center, Left, and Right',
+      'Directional Pan motion effects (Pan Left, Right, Up, and Down)',
+      'Cinematic transitions: Fade, Slide, Wipe, Blur, and Dissolve',
+      'Custom aspect ratios: 16:9 Landscape, 9:16 Reels/Shorts, 1:1 Square, 4:3',
+      '100% Client-Side browser rendering with zero cloud upload and complete privacy'
+    ],
+    faqs: [
+      {
+        question: 'What is the Image to Video Converter?',
+        answer: 'This free tool can help you convert various image files to video and create a video from multiple images. The tool supports many image formats, such as JPG, BMP, GIF, PNG, WebP, SVG, and RAW camera formats. By default the output video is silent, or you can upload an audio file (such as MP3) to add background music.'
+      },
+      {
+        question: 'How do I convert images to video with background music?',
+        answer: 'Select your image file(s), choose "File" in the Music option to upload an MP3 or audio file, set your preferred duration and motion effect (such as Zoom In Center or Pan Left), and click "Convert to Video". Your MP4 video is rendered instantly.'
+      },
+      {
+        question: 'Which image and audio formats are supported?',
+        answer: 'We support all major image formats including JPG, PNG, WebP, GIF, BMP, TIFF, SVG, HEIC, DNG, and RAW camera files. For audio, MP3, WAV, M4A, AAC, FLAC, and OGG files are supported.'
+      },
+      {
+        question: 'What motion and transition effects can I apply?',
+        answer: 'You can apply Zoom Effects (Zoom In Center, Left, Right, Zoom Out Center, Left, Right), Pan Effects (Left, Right, Up, Down), Rotate Effects (45° and 90°), Blur/Pixelize to Clear, and Opening Transitions like Fade In, Slide, Wipe, and Dissolve.'
+      },
+      {
+        question: 'Is this tool completely free with no watermark?',
+        answer: 'Yes! PDF Toolkit Pro provides 100% free image to video conversion without any forced watermarks, subscriptions, or file size paywalls.'
+      }
+    ]
+  },
+
   // 22. TEXT TO SPEECH (TTS)
   {
     id: 'text_to_speech',
@@ -976,7 +1032,13 @@ export const TOOL_ALIASES: Record<string, string> = {
   'excel-to-pdf': 'excel_to_pdf',
   'powerpoint-to-pdf': 'powerpoint_to_pdf',
   'pdf-to-powerpoint': 'pdf_to_powerpoint',
-  'batch-processor': 'batch_processor'
+  'batch-processor': 'batch_processor',
+  'image-to-video': 'image_to_video',
+  'image_to_video': 'image_to_video',
+  'photo-to-video': 'image_to_video',
+  'photo_to_video': 'image_to_video',
+  'photos-to-video': 'image_to_video',
+  'picture-to-video': 'image_to_video'
 };
 
 export function findToolByIdOrAlias(identifier: string | null | undefined): Tool | undefined {

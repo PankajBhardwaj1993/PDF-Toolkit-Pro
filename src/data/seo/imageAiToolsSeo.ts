@@ -617,5 +617,75 @@ export const imageAiToolsSeo: Record<string, ToolSeoContent> = {
       { id: 'password_generator', title: 'Password Generator', anchor: 'Generate secure passwords for Wi-Fi QR codes' },
       { id: 'image_to_pdf', title: 'JPG to PDF', anchor: 'Combine print flyer designs into a single PDF document' }
     ]
+  },
+
+  // 35. IMAGE TO VIDEO CONVERTER
+  image_to_video: {
+    id: 'image_to_video',
+    primaryKeyword: 'image to video',
+    secondaryKeywords: [
+      'photo to video',
+      'convert image to video',
+      'convert image to mp4',
+      'picture to video maker',
+      'image slideshow with music',
+      'free image to video converter',
+      'photo video maker online',
+      'jpg to mp4 converter',
+      'ken burns effect online'
+    ],
+    seoTitle: 'Free Image to Video Converter Online – Photos to MP4 with Music',
+    seoDescription: 'Convert photos and images to MP4 video online for free. Add background music, zoom & pan motion effects, transitions, and download HD video in your browser.',
+    canonicalUrl: 'https://pdftoolkitpro.online/tools/image_to_video',
+    h1: 'Image to Video Converter Online',
+    intro: 'Convert individual photos or sequences of images into dynamic MP4 videos with background music, smooth Ken Burns pan/zoom motion, and cinematic transitions. 100% free with zero watermarks.',
+    whatIsTitle: 'What Is the Image to Video Converter?',
+    whatIsContent: [
+      'The Image to Video Converter is a browser-native multimedia tool that turns static images into engaging, high-definition videos. Whether you want to animate a single product photo with a dramatic zoom effect or combine multiple vacation pictures into a musical slideshow, our engine processes everything locally in real time.',
+      'Supports all major photo formats including JPG, PNG, WebP, GIF, BMP, TIFF, SVG, and digital camera RAW files (DNG, CR2, NEF, ARW). Add your favorite background soundtrack (MP3, WAV, AAC, M4A) and export ready-to-share MP4 videos for YouTube, TikTok, Instagram Reels, and presentations.'
+    ],
+    howToTitle: 'How to Convert Images to Video Online',
+    howToSteps: [
+      { step: 1, title: 'Upload Image Files', description: 'Drag and drop one or more photos (JPG, PNG, WebP, GIF, etc.) into the workstation.' },
+      { step: 2, title: 'Select Background Music (Optional)', description: 'Choose "File" under Music to upload an MP3 or audio track, or keep it silent.' },
+      { step: 3, title: 'Choose Aspect Ratio & Duration', description: 'Pick 16:9 for YouTube/Desktop, 9:16 for Reels/Shorts, or 1:1 for Instagram, and set your desired video duration.' },
+      { step: 4, title: 'Apply Motion & Transition Effects', description: 'Select dynamic effects like Zoom In Center, Pan Left/Right, Rotate, or smooth Fade transitions.' },
+      { step: 5, title: 'Convert & Download MP4', description: 'Click "Convert to Video" to render your high-definition MP4 video directly in your browser.' }
+    ],
+    featuresTitle: 'Key Features of Our Image to Video Maker',
+    features: [
+      { title: 'Wide Format Compatibility', description: 'Supports JPG, BMP, GIF, PNG, WebP, SVG, and camera RAW formats (DNG, CR2, NEF, ARW).' },
+      { title: 'Background Audio Sync', description: 'Add your own background music (MP3, WAV, AAC, M4A, OGG, FLAC) with volume synchronization.' },
+      { title: 'Ken Burns Motion & Zoom', description: 'Add Zoom In Center/Left/Right, Zoom Out, and Pan Left/Right/Up/Down directional camera movements.' },
+      { title: 'Cinematic Transitions', description: 'Smooth Fade In/Out, Slide, Wipe, Blur, and Dissolve transitions between photo slides.' },
+      { title: 'Multi-Platform Aspect Ratios', description: 'Export videos in 16:9 (Landscape), 9:16 (Vertical Reels/TikTok), 1:1 (Square), or 4:3.' },
+      { title: '100% Client-Side Privacy', description: 'All video encoding and frame rendering happens in your web browser. No photos or music are ever uploaded to cloud servers.' }
+    ],
+    useCasesTitle: 'Popular Use Cases for Image to Video',
+    useCases: [
+      { title: 'Social Media Reels & Shorts', description: 'Transform portrait photos into vertical 9:16 video clips with music for Instagram, TikTok, and YouTube Shorts.' },
+      { title: 'Real Estate & Product Showcases', description: 'Give property listings and e-commerce product photos dynamic motion with Ken Burns zoom effects.' },
+      { title: 'Memory Slideshows & Celebrations', description: 'Combine family, wedding, or vacation photos with sentimental songs to share with friends.' },
+      { title: 'Educational & Business Presentations', description: 'Convert diagrams, infographics, and slides into animated video demonstrations.' }
+    ],
+    tipsTitle: 'Tips for Creating Great Photo Videos',
+    tips: [
+      'Choose the 9:16 aspect ratio when posting to Instagram Reels or TikTok, and 16:9 for YouTube or desktop viewing.',
+      'For gentle, professional video pacing, set slide duration between 3 to 5 seconds per image with a subtle 1.25x zoom.'
+    ],
+    securityTitle: 'Zero-Upload Privacy Guarantee',
+    securityContent: 'Your privacy is fully protected. Our Image to Video converter uses HTML5 Canvas and MediaRecorder APIs to encode videos directly in your device memory. None of your photos, audio files, or exported videos are transmitted to remote servers.',
+    faqs: [
+      { question: 'Is this image to video converter completely free?', answer: 'Yes! PDF Toolkit Pro provides unlimited free image to video conversions without watermarks, subscriptions, or credit card requirements.' },
+      { question: 'Can I add multiple images to create a slideshow video?', answer: 'Yes, you can upload multiple photos at once. They will play in sequence with your chosen duration and motion transitions.' },
+      { question: 'What audio formats are supported for background music?', answer: 'You can upload MP3, WAV, AAC, M4A, FLAC, and OGG audio files.' },
+      { question: 'What is the output video format?', answer: 'The exported video is encoded in MP4 / WebM format, compatible with all modern smartphones, tablets, computers, and social media platforms.' }
+    ],
+    relatedTools: [
+      { id: 'compress_image', title: 'Compress Image', anchor: 'Optimize image file size before video creation' },
+      { id: 'crop_image', title: 'Crop Image Online', anchor: 'Crop images to 16:9 or 9:16 aspect ratio' },
+      { id: 'passport_photo', title: 'Passport Photo Maker', anchor: 'Prepare portrait photos with clean backgrounds' },
+      { id: 'convert_image', title: 'Convert Image Format', anchor: 'Convert HEIC and camera RAW to JPG or PNG' }
+    ]
   }
 };

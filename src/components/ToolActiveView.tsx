@@ -29,6 +29,7 @@ const CanonicalTestWorkstation = React.lazy(() => import('./CanonicalTestWorksta
 const PdfMetadataEditorWorkstation = React.lazy(() => import('./PdfMetadataEditorWorkstation'));
 const BatchProcessorWorkstation = React.lazy(() => import('./BatchProcessorWorkstation'));
 const PdfOcrWorkstation = React.lazy(() => import('./PdfOcrWorkstation'));
+const ImageToVideoWorkstation = React.lazy(() => import('./ImageToVideoWorkstation'));
 
 interface ToolActiveViewProps {
   toolId: string;
@@ -847,6 +848,17 @@ export default function ToolActiveView({ toolId, onBack, user, onAddRecentFile }
       <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-12 w-full max-w-[1850px] mx-auto space-y-4">
         <Suspense fallback={<PageSkeleton />}>
           <TextToSpeechWorkstation onAddRecentFile={onAddRecentFile} user={user} onBackToTools={onBack} />
+        </Suspense>
+        <ToolSeoFooter tool={tool} />
+      </div>
+    );
+  }
+
+  if (toolId === 'image_to_video' || toolId === 'image-to-video' || toolId === 'photo_to_video' || toolId === 'photo-to-video') {
+    return (
+      <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-12 w-full max-w-[1850px] mx-auto space-y-4">
+        <Suspense fallback={<PageSkeleton />}>
+          <ImageToVideoWorkstation onAddRecentFile={onAddRecentFile} user={user} onBackToTools={onBack} />
         </Suspense>
         <ToolSeoFooter tool={tool} />
       </div>
