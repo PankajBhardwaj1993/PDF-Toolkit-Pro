@@ -1328,7 +1328,7 @@ OCR TEXT:
     res.send(`<?xml version="1.0"?>\n<users>\n\t<user>2999381AFC1C190810593353997BC842</user>\n</users>`);
   });
 
-  // Serve Monetag Service Worker (/sw.js)
+  // Serve Clean Service Worker (/sw.js)
   app.get(['/sw.js', '/sw.js/', '/service-worker.js'], (req, res) => {
     res.status(200);
     res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
@@ -1342,12 +1342,7 @@ OCR TEXT:
     } else if (fs.existsSync(distSwPath)) {
       return res.send(fs.readFileSync(distSwPath, 'utf-8'));
     }
-    res.send(`self.options = {
-    "domain": "3nbf4.com",
-    "zoneId": 11899514
-}
-self.lary = ""
-importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')`);
+    res.send(`self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));`);
   });
 
   // Dynamic OG image endpoint
