@@ -1387,6 +1387,7 @@ OCR TEXT:
     ];
     const toolUrls = allToolsList.filter(t => !t.hidden && !t.disabled).map(t => '/tools/' + (t.slug || t.id));
     const allKnownBlogIds = [
+      'image-to-video-converter-turn-photos-into-mp4-with-music',
       'how-to-compress-image-online-free-without-losing-quality',
       'how-to-resize-image-online-free-by-pixel-and-percentage',
       'how-to-convert-image-format-online-free-jpg-png-webp',
