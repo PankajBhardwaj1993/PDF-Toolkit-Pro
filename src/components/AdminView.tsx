@@ -489,7 +489,7 @@ export default function AdminView({
         {/* Tab 3: Support Tickets */}
         {activeAdminTab === 'tickets' && (
           <div className="animate-fade-in">
-            <AdminSupportTickets user={user} onNavigateTab={(tab: string) => setActiveAdminTab(tab as any)} />
+            <AdminSupportTickets user={user} onNavigateTab={setActiveAdminTab} />
           </div>
         )}
 

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Mail, ArrowRight, ShieldCheck, CheckCircle2, Globe, Sparkles, FileText, ExternalLink, Heart } from 'lucide-react';
 
 interface FooterProps {
@@ -9,7 +8,6 @@ interface FooterProps {
 }
 
 export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisabled = false }: FooterProps) {
-  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -25,7 +23,7 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
   const handleNav = (e: React.MouseEvent, tab: string) => {
     if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
       e.preventDefault();
-      navigate(tab === 'tools' ? '/' : '/' + tab);
+      setActiveTab(tab);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -33,15 +31,7 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
   const handleToolNav = (e: React.MouseEvent, toolId: string) => {
     if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
       e.preventDefault();
-      navigate('/tools/' + toolId);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  const handleBlogNav = (e: React.MouseEvent, slug: string) => {
-    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-      e.preventDefault();
-      navigate('/blog/' + slug);
+      setSelectedToolId(toolId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -321,15 +311,6 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               </li>
               <li>
                 <a 
-                  href="/tools/image_to_video" 
-                  onClick={(e) => handleToolNav(e, 'image_to_video')}
-                  className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline font-medium text-blue-600 dark:text-blue-400"
-                >
-                  Image to Video (MP4)
-                </a>
-              </li>
-              <li>
-                <a 
                   href="/tools/batch_processor" 
                   onClick={(e) => handleToolNav(e, 'batch_processor')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
@@ -357,17 +338,8 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               </li>
               <li>
                 <a 
-                  href="/blog/image-to-video-converter-turn-photos-into-mp4-with-music" 
-                  onClick={(e) => handleBlogNav(e, 'image-to-video-converter-turn-photos-into-mp4-with-music')}
-                  className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline font-medium text-blue-600 dark:text-blue-400"
-                >
-                  Image to Video Complete Guide
-                </a>
-              </li>
-              <li>
-                <a 
                   href="/blog/how-to-compress-image-online-free-without-losing-quality" 
-                  onClick={(e) => handleBlogNav(e, 'how-to-compress-image-online-free-without-losing-quality')}
+                  onClick={(e) => handleNav(e, 'blog')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   How to Compress Images
@@ -375,8 +347,8 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               </li>
               <li>
                 <a 
-                  href="/blog/how-to-resize-image-online-free-by-pixel-and-percentage" 
-                  onClick={(e) => handleBlogNav(e, 'how-to-resize-image-online-free-by-pixel-and-percentage')}
+                  href="/blog/how-to-resize-images-online-free-dimensions-file-size" 
+                  onClick={(e) => handleNav(e, 'blog')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   How to Resize Images
@@ -384,8 +356,8 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               </li>
               <li>
                 <a 
-                  href="/blog/how-to-convert-image-format-online-free-jpg-png-webp" 
-                  onClick={(e) => handleBlogNav(e, 'how-to-convert-image-format-online-free-jpg-png-webp')}
+                  href="/blog/how-to-convert-image-formats-online-free-jpg-png-webp-gif" 
+                  onClick={(e) => handleNav(e, 'blog')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   Convert JPG PNG WebP
@@ -393,8 +365,8 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               </li>
               <li>
                 <a 
-                  href="/blog/how-to-crop-image-online-free-custom-aspect-ratios" 
-                  onClick={(e) => handleBlogNav(e, 'how-to-crop-image-online-free-custom-aspect-ratios')}
+                  href="/blog/how-to-crop-images-online-free-perfect-dimensions" 
+                  onClick={(e) => handleNav(e, 'blog')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   Crop Photos for Social Media
@@ -403,7 +375,7 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               <li>
                 <a 
                   href="/blog/how-to-extract-pdf-pages-online-free" 
-                  onClick={(e) => handleBlogNav(e, 'how-to-extract-pdf-pages-online-free')}
+                  onClick={(e) => handleNav(e, 'blog')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   How to Extract PDF Pages
@@ -412,7 +384,7 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               <li>
                 <a 
                   href="/blog/how-to-delete-pdf-pages-online-free" 
-                  onClick={(e) => handleBlogNav(e, 'how-to-delete-pdf-pages-online-free')}
+                  onClick={(e) => handleNav(e, 'blog')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   How to Delete PDF Pages
@@ -421,7 +393,7 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               <li>
                 <a 
                   href="/blog/how-to-rotate-pdf-pages-online-free-permanently" 
-                  onClick={(e) => handleBlogNav(e, 'how-to-rotate-pdf-pages-online-free-permanently')}
+                  onClick={(e) => handleNav(e, 'blog')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   Rotate PDF Permanently
@@ -430,7 +402,7 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               <li>
                 <a 
                   href="/blog/how-to-compress-pdf-online-free-reduce-file-size" 
-                  onClick={(e) => handleBlogNav(e, 'how-to-compress-pdf-online-free-reduce-file-size')}
+                  onClick={(e) => handleNav(e, 'blog')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   Reduce PDF File Size Free
@@ -439,7 +411,7 @@ export default function Footer({ setActiveTab, setSelectedToolId, isDonationDisa
               <li>
                 <a 
                   href="/blog/online-pdf-editor-how-to-edit-pdf-files-online-for-free" 
-                  onClick={(e) => handleBlogNav(e, 'online-pdf-editor-how-to-edit-pdf-files-online-for-free')}
+                  onClick={(e) => handleNav(e, 'blog')}
                   className="text-slate-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline"
                 >
                   How to Edit PDF Text Online

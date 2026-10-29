@@ -314,39 +314,6 @@ export async function updatePDFMetadata(
   return await pdfDoc.save();
 }
 
-// 12. Unlock / Decrypt PDF
-export async function unlockPDF(file: File, password?: string): Promise<Uint8Array> {
-  const pdfBytes = await fileToArrayBuffer(file);
-  
-  // First try client-side decryption (handles owner permission locks / unencrypted locks directly)
-  if (!password) {
-    try {
-      const pdfDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-      return await pdfDoc.save();
-    } catch {
-      // Fall through to server unlock if client-side requires user password
-    }
-  }
-
-  // Convert to base64 and call /api/pdf/unlock
-  const base64 = btoa(
-    new Uint8Array(pdfBytes).reduce((data, byte) => data + String.fromCharCode(byte), '')
-  );
-
-  const response = await fetch('/api/pdf/unlock', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pdfBase64: base64, password: password || '' }),
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Failed to unlock PDF. Please check your password.');
-  }
-
-  return Uint8Array.from(atob(data.pdfBase64), c => c.charCodeAt(0));
-}
-
 // Convert an array of image files into a single multi-page PDF document
 export async function convertImagesToPDF(files: File[]): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();

@@ -1,3 +1,4 @@
+import fontkit from '@pdf-lib/fontkit';
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   ZoomIn, ZoomOut, RotateCcw, Download, Sparkles, Upload, X, HelpCircle, 
@@ -1414,8 +1415,8 @@ function SinglePdfPage({
                       setStickyTextValue(ann.text || '');
                     }
                   }}
+                  title="Click in Select mode to edit sticky note text, or drag to move"
                 >
-                  <title>Click in Select mode to edit sticky note text, or drag to move</title>
                   <foreignObject
                     x={`${ann.points[0].x}%`}
                     y={`${ann.points[0].y}%`}
@@ -3155,7 +3156,6 @@ export default function OnlinePdfEditor({ onAddRecentFile, user }: OnlinePdfEdit
       fontName: 'Helvetica',
       color: lastSelectedColor || '#000000',
       isEdited: true,
-      transform: [1, 0, 0, 1, pdfX, pdfY],
       pdfX,
       pdfY,
       pdfW,
