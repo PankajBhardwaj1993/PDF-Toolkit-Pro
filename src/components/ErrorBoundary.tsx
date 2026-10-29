@@ -11,15 +11,12 @@ interface State {
 }
 
 export default class ErrorBoundary extends React.Component<Props, State> {
-  props: Props;
-  state: State = {
-    hasError: false,
-    error: null,
-  };
-
   constructor(props: Props) {
     super(props);
-    this.props = props;
+    this.state = {
+      hasError: false,
+      error: null,
+    };
   }
 
   public static getDerivedStateFromError(error: Error): State {
@@ -29,6 +26,10 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught error caught by ErrorBoundary:', error, errorInfo);
   }
+
+  private handleReset = () => {
+    this.setState({ hasError: false, error: null });
+  };
 
   private handleReload = () => {
     window.location.reload();
@@ -40,6 +41,11 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 
   public render() {
     if (this.state.hasError) {
+      const isChunkError = 
+        this.state.error?.message?.includes('dynamically imported module') ||
+        this.state.error?.message?.includes('Failed to fetch') ||
+        this.state.error?.message?.includes('Loading chunk');
+
       return (
         <div className="min-h-[60vh] flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-8 shadow-xl text-center space-y-5">
@@ -49,26 +55,36 @@ export default class ErrorBoundary extends React.Component<Props, State> {
             
             <div className="space-y-2">
               <h2 className="text-xl font-bold font-display text-slate-900 dark:text-zinc-100">
-                Something went wrong
+                {isChunkError ? 'Connecting to Workstation Module' : 'Something went wrong'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                The workstation encountered an unexpected error while rendering this page. You can reload or return to the main dashboard.
+                {isChunkError 
+                  ? 'The tool module is finishing compilation or loading over your connection. Click Retry to launch the editor.'
+                  : 'The workstation encountered an unexpected error while rendering this page. You can reload or return to the main dashboard.'}
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
-                onClick={this.handleReload}
+                onClick={this.handleReset}
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-md transition-all cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reload Page
+                Retry
               </button>
               <button
-                onClick={this.handleGoHome}
+                onClick={this.handleReload}
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 text-xs font-semibold rounded-xl transition-all cursor-pointer"
               >
-                <Home className="h-3.5 w-3.5" />
+                Reload Page
+              </button>
+            </div>
+            <div>
+              <button
+                onClick={this.handleGoHome}
+                className="inline-flex items-center justify-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+              >
+                <Home className="h-3 w-3" />
                 Return to Home
               </button>
             </div>

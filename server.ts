@@ -853,6 +853,57 @@ async function startServer() {
     }
   });
 
+  // Unlock / Decrypt PDF Endpoint using Ghostscript
+  app.post('/api/pdf/unlock', async (req, res) => {
+    const { pdfBase64, password } = req.body;
+    
+    if (!pdfBase64) return res.status(400).json({ error: 'No PDF data provided' });
+
+    const tmpDir = os.tmpdir();
+    const inputPath = path.join(tmpDir, `unlock_in_${Date.now()}_${Math.random().toString(36).substring(7)}.pdf`);
+    const outputPath = path.join(tmpDir, `unlock_out_${Date.now()}_${Math.random().toString(36).substring(7)}.pdf`);
+
+    try {
+      const pdfBuffer = Buffer.from(pdfBase64, 'base64');
+      await fsPromises.writeFile(inputPath, pdfBuffer);
+
+      const gsArgs = [
+        '-sDEVICE=pdfwrite',
+        '-dCompatibilityLevel=1.4',
+        '-dNOPAUSE',
+        '-dQUIET',
+        '-dBATCH',
+      ];
+
+      if (password) {
+        gsArgs.push(`-sPDFPassword=${password}`);
+      }
+
+      gsArgs.push(`-sOutputFile=${outputPath}`);
+      gsArgs.push(inputPath);
+
+      await execFileAsync('gs', gsArgs);
+
+      const unlockedBuffer = await fsPromises.readFile(outputPath);
+      const unlockedBase64 = unlockedBuffer.toString('base64');
+
+      res.json({ success: true, pdfBase64: unlockedBase64 });
+    } catch (err: any) {
+      console.error('PDF unlock failed:', err);
+      res.status(400).json({ 
+        error: 'Incorrect password or unable to decrypt this PDF. Please verify your password.',
+        details: err.message 
+      });
+    } finally {
+      try {
+        if (fs.existsSync(inputPath)) await fsPromises.unlink(inputPath);
+        if (fs.existsSync(outputPath)) await fsPromises.unlink(outputPath);
+      } catch (cleanupErr) {
+        // ignore cleanup error
+      }
+    }
+  });
+
   // Compress PDF Endpoint using Ghostscript
   app.post('/api/pdf/compress', async (req, res) => {
     const { pdfBase64, compressionLevel } = req.body;

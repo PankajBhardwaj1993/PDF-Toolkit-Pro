@@ -22,6 +22,7 @@ export default defineConfig(() => {
         'react-router-dom',
         'react-helmet-async',
         'lucide-react',
+        'pdf-lib',
       ],
     },
     server: {

@@ -1,4 +1,3 @@
-import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, StandardFonts, PDFFont } from 'pdf-lib';
 import { detectScriptAndDirection, SupportedLanguage } from './languageConfig';
 
@@ -128,13 +127,20 @@ export async function fetchFontBuffer(urls: string[]): Promise<ArrayBuffer | nul
   return null;
 }
 
+let cachedFontkit: any = null;
+
 /**
  * Register fontkit on PDFDocument safely
  */
-export function ensureFontkit(pdfDoc: PDFDocument) {
+export async function ensureFontkit(pdfDoc: PDFDocument) {
   try {
-    const fk = (fontkit as any).default || fontkit;
-    pdfDoc.registerFontkit(fk);
+    if (!cachedFontkit) {
+      const mod = await import('@pdf-lib/fontkit');
+      cachedFontkit = mod.default || mod;
+    }
+    if (cachedFontkit) {
+      pdfDoc.registerFontkit(cachedFontkit);
+    }
   } catch (err) {
     // Already registered or unsupported
   }
@@ -166,7 +172,7 @@ export async function getAppropriateUnicodeFont(
   text: string = '',
   selectedLanguageCode?: string
 ): Promise<PDFFont> {
-  ensureFontkit(pdfDoc);
+  await ensureFontkit(pdfDoc);
 
   const { script } = detectScriptAndDirection(text);
 

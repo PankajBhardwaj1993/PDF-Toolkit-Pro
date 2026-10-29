@@ -416,7 +416,7 @@ async function extractContentFromSourceFile(file: File): Promise<ExtractedConten
                         if (imgObj.bitmap) {
                           imgCtx.drawImage(imgObj.bitmap, 0, 0, w, h);
                         } else if (imgObj instanceof Image || imgObj instanceof HTMLImageElement) {
-                          imgCtx.drawImage(imgObj, 0, 0, w, h);
+                          imgCtx.drawImage(imgObj as CanvasImageSource, 0, 0, w, h);
                         } else if (imgObj.data) {
                           const imgData = imgCtx.createImageData(w, h);
                           if (imgObj.data.length === w * h * 3) {

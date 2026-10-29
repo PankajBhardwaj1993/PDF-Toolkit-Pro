@@ -13,15 +13,16 @@ import CookieConsent from './components/CookieConsent';
 import ToolGrid from './components/ToolGrid';
 import ToolActiveView from './components/ToolActiveView';
 import ConverterView from './components/ConverterView';
-const BlogView = React.lazy(() => import('./components/BlogView'));
-const DashboardView = React.lazy(() => import('./components/DashboardView'));
-const PricingView = React.lazy(() => import('./components/PricingView'));
-const DonationView = React.lazy(() => import('./components/DonationView'));
-const ContactView = React.lazy(() => import('./components/ContactView'));
-const DocumentationView = React.lazy(() => import('./components/DocumentationView'));
-const AdminView = React.lazy(() => import('./components/AdminView'));
-const InfoPagesView = React.lazy(() => import('./components/InfoPagesView'));
-const NotFoundView = React.lazy(() => import('./components/NotFoundView'));
+import lazyWithRetry from './utils/lazyWithRetry';
+const BlogView = lazyWithRetry(() => import('./components/BlogView'));
+const DashboardView = lazyWithRetry(() => import('./components/DashboardView'));
+const PricingView = lazyWithRetry(() => import('./components/PricingView'));
+const DonationView = lazyWithRetry(() => import('./components/DonationView'));
+const ContactView = lazyWithRetry(() => import('./components/ContactView'));
+const DocumentationView = lazyWithRetry(() => import('./components/DocumentationView'));
+const AdminView = lazyWithRetry(() => import('./components/AdminView'));
+const InfoPagesView = lazyWithRetry(() => import('./components/InfoPagesView'));
+const NotFoundView = lazyWithRetry(() => import('./components/NotFoundView'));
 
 
 
