@@ -3,7 +3,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Helmet, HelmetProvider } from 'react-helmet-async';
+import { HelmetProvider } from 'react-helmet-async';
 import SEO from './components/SEO';
 import Breadcrumbs from './components/Breadcrumbs';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -13,37 +13,24 @@ import CookieConsent from './components/CookieConsent';
 import ToolGrid from './components/ToolGrid';
 import ToolActiveView from './components/ToolActiveView';
 import ConverterView from './components/ConverterView';
-const BlogView = React.lazy(() => import('./components/BlogView'));
-const DashboardView = React.lazy(() => import('./components/DashboardView'));
-const PricingView = React.lazy(() => import('./components/PricingView'));
-const DonationView = React.lazy(() => import('./components/DonationView'));
-const ContactView = React.lazy(() => import('./components/ContactView'));
-const DocumentationView = React.lazy(() => import('./components/DocumentationView'));
-const AdminView = React.lazy(() => import('./components/AdminView'));
-const InfoPagesView = React.lazy(() => import('./components/InfoPagesView'));
-const NotFoundView = React.lazy(() => import('./components/NotFoundView'));
-
-
-
-
-
-
-
-
-
-
-
+import lazyWithRetry from './utils/lazyWithRetry';
+const BlogView = lazyWithRetry(() => import('./components/BlogView'));
+const DashboardView = lazyWithRetry(() => import('./components/DashboardView'));
+const DonationView = lazyWithRetry(() => import('./components/DonationView'));
+const ContactView = lazyWithRetry(() => import('./components/ContactView'));
+const DocumentationView = lazyWithRetry(() => import('./components/DocumentationView'));
+const AdminView = lazyWithRetry(() => import('./components/AdminView'));
+const InfoPagesView = lazyWithRetry(() => import('./components/InfoPagesView'));
+const NotFoundView = lazyWithRetry(() => import('./components/NotFoundView'));
 
 import { allToolsList, findToolByIdOrAlias } from './data/tools';
 import { getToolSeoContent, generateToolSchema } from './data/seo';
 import { initialBlogPosts } from './data/blogData';
-import { User, BlogPost } from './types';
+import { User } from './types';
 import { 
-  Loader2,
-  ShieldAlert, ShieldCheck, Eye, EyeOff, Laptop, Sparkles, HelpCircle, Star, Sparkle, Zap, 
-  MessageSquare, FileText, CheckCircle2, Moon, Sun, ArrowRight,
-  CheckCircle, Download, Share2, Copy, Heart, QrCode as QrIcon, X,
-  BookOpen, Clock, Lock
+  ShieldAlert, ShieldCheck, Eye, EyeOff, Laptop, Sparkles, HelpCircle, Zap, 
+  FileText, ArrowRight, CheckCircle, Download, Share2, Copy, QrCode as QrIcon, X,
+  BookOpen, Clock, Lock, Briefcase, GraduationCap, Building2, Scale
 } from 'lucide-react';
 import QRCode from 'qrcode';
 
@@ -157,12 +144,10 @@ function AppContent() {
   });
   const [user, setUser] = useState<User | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   
   // Auth Form inputs
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
-  const [usernameInput, setUsernameInput] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
 
   // Favorites state (persisted client side)
@@ -388,30 +373,6 @@ function AppContent() {
     }
   };
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    try {
-      const res = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailInput, password: passwordInput, username: usernameInput }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setUser(data.user);
-        setShowAuthModal(false);
-        setEmailInput('');
-        setPasswordInput('');
-        setUsernameInput('');
-      } else {
-        setAuthError(data.error || 'Registration failed.');
-      }
-    } catch (err) {
-      setAuthError('Connection error.');
-    }
-  };
-
   const handleLogout = async () => {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
@@ -461,12 +422,6 @@ function AppContent() {
         setDarkMode={setDarkMode}
         user={user}
         onLogout={handleLogout}
-        onLoginClick={() => {
-          setAuthMode('login');
-          setShowAuthModal(true);
-        }}
-        favorites={favorites}
-        setSelectedToolId={(id) => navigate(id ? '/tools/' + id : '/')}
         isDonationDisabled={isDonationDisabled}
       />
 
@@ -685,8 +640,8 @@ function AppContent() {
                       </a>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      {initialBlogPosts.slice(0, 4).map((post) => (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {initialBlogPosts.slice(0, 6).map((post) => (
                         <a
                           key={post.id}
                           href={`/blog/${post.id}`}
@@ -739,52 +694,158 @@ function AppContent() {
                   </div>
                 </section>
 
+                {/* 1B. Real-World Document Workflows & Format Standards */}
+                <section className="py-10 bg-white dark:bg-zinc-950 border-t border-slate-200/80 dark:border-zinc-800 px-4 sm:px-6 lg:px-8 xl:px-12">
+                  <div className="max-w-[1850px] mx-auto space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                      <div className="space-y-1 max-w-3xl">
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                          <FileText className="h-3.5 w-3.5" />
+                          <span>Practical Use Cases &amp; Standards</span>
+                        </div>
+                        <h2 className="font-display text-lg sm:text-2xl font-bold text-slate-900 dark:text-zinc-50 tracking-tight">
+                          Built for Real-World Document Workflows
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 leading-relaxed">
+                          From meeting strict government exam portal upload caps to preparing signed contracts and accessible spreadsheets, follow tested workflows documented in our{' '}
+                          <a
+                            href="/docs"
+                            onClick={(e) => {
+                              if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                                e.preventDefault();
+                                navigate('/docs');
+                              }
+                            }}
+                            className="text-blue-600 dark:text-blue-400 font-semibold hover:underline"
+                          >
+                            User Guide &amp; Architecture Reference
+                          </a>.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800 space-y-3 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          <div className="h-9 w-9 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                            <GraduationCap className="h-4.5 w-4.5" />
+                          </div>
+                          <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
+                            Students &amp; Exam Portals
+                          </h3>
+                          <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                            Government, scholarship, and university portals enforce strict file caps (often 100 KB–500 KB) and passport photo dimensions. Resize ID photos cleanly, combine marksheets into one ordered PDF, and compress without blurring roll numbers or QR codes.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-200/60 dark:border-zinc-800 text-[11px] font-semibold">
+                          <a href="/tools/passport_photo" onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navigate('/tools/passport_photo'); } }} className="text-blue-600 dark:text-blue-400 hover:underline">Passport Photo Maker</a>
+                          <a href="/tools/compress_pdf" onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navigate('/tools/compress_pdf'); } }} className="text-blue-600 dark:text-blue-400 hover:underline">Compress PDF</a>
+                        </div>
+                      </div>
+
+                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800 space-y-3 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          <div className="h-9 w-9 rounded-xl bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <Briefcase className="h-4.5 w-4.5" />
+                          </div>
+                          <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
+                            Job Seekers &amp; Resumes
+                          </h3>
+                          <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                            Preserve selectable text for Applicant Tracking Systems (ATS), merge cover letters with portfolios, fix sideways mobile scans, and sign offer letters locally without installing desktop suites.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-200/60 dark:border-zinc-800 text-[11px] font-semibold">
+                          <a href="/tools/merge_pdf" onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navigate('/tools/merge_pdf'); } }} className="text-blue-600 dark:text-blue-400 hover:underline">Merge PDF</a>
+                          <a href="/tools/sign_pdf" onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navigate('/tools/sign_pdf'); } }} className="text-blue-600 dark:text-blue-400 hover:underline">Sign PDF</a>
+                        </div>
+                      </div>
+
+                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800 space-y-3 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          <div className="h-9 w-9 rounded-xl bg-purple-600/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                            <Building2 className="h-4.5 w-4.5" />
+                          </div>
+                          <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
+                            Small Business &amp; Finance
+                          </h3>
+                          <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                            Extract itemized tables from supplier invoices using AI OCR, split monthly bank statements into individual client receipts, convert Word proposals to fixed-layout PDFs, and protect tax packs with passwords.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-200/60 dark:border-zinc-800 text-[11px] font-semibold">
+                          <a href="/tools/pdf_ocr" onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navigate('/tools/pdf_ocr'); } }} className="text-blue-600 dark:text-blue-400 hover:underline">AI OCR Scanner</a>
+                          <a href="/tools/protect_pdf" onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navigate('/tools/protect_pdf'); } }} className="text-blue-600 dark:text-blue-400 hover:underline">Password Protect</a>
+                        </div>
+                      </div>
+
+                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800 space-y-3 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          <div className="h-9 w-9 rounded-xl bg-amber-600/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                            <Scale className="h-4.5 w-4.5" />
+                          </div>
+                          <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
+                            Legal &amp; Long-Term Archiving
+                          </h3>
+                          <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                            Understand ISO 19005 (PDF/A) font embedding rules, apply sequential page numbers to court exhibits, flatten handwritten signatures into PDF streams, and strip unwanted draft pages before filing.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-200/60 dark:border-zinc-800 text-[11px] font-semibold">
+                          <a href="/tools/page_numbers" onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navigate('/tools/page_numbers'); } }} className="text-blue-600 dark:text-blue-400 hover:underline">Add Page Numbers</a>
+                          <a href="/blog/pdf-a-archiving-guide-long-term-document-preservation" onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navigate('/blog/pdf-a-archiving-guide-long-term-document-preservation'); } }} className="text-blue-600 dark:text-blue-400 hover:underline">PDF/A Archiving Guide</a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
                 {/* 2. Comprehensive Editorial Guide & Architecture Section */}
-                <section className="py-12 bg-white dark:bg-zinc-950 border-t border-slate-200/80 dark:border-zinc-800 px-4 sm:px-6 lg:px-8 xl:px-12">
+                <section className="py-12 bg-slate-50/50 dark:bg-zinc-900/20 border-t border-slate-200/80 dark:border-zinc-800 px-4 sm:px-6 lg:px-8 xl:px-12">
                   <div className="max-w-[1850px] mx-auto space-y-10">
                     <div className="max-w-3xl space-y-2">
                       <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                         <ShieldCheck className="h-3.5 w-3.5" />
-                        <span>Security, Privacy &amp; Performance</span>
+                        <span>Security, Privacy &amp; Transparency</span>
                       </div>
                       <h2 className="font-display text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-zinc-50 tracking-tight">
-                        Why PDF Toolkit Pro: Enterprise-Grade In-Browser Document Processing
+                        Why PDF Toolkit Pro: Privacy-First Architecture With Honest Processing Guarantees
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 leading-relaxed">
-                        Traditional cloud document converters upload your private files, medical records, tax forms, and signatures to third-party cloud servers. Learn how our browser-native architecture guarantees total privacy while maximizing conversion speed.
+                        Core PDF assembly, page editing, signatures, and image conversions run locally inside your browser. Specialized AI OCR, translation, deep Ghostscript compression, and QPDF encryption endpoints process files over HTTPS in ephemeral memory and delete them immediately after returning your result.
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       
                       {/* Pillar 1 */}
-                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
+                      <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
                         <div className="h-9 w-9 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
                           <Lock className="h-4.5 w-4.5" />
                         </div>
                         <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
-                          100% Client-Side WebAssembly Engine
+                          Browser-Native Core PDF &amp; Image Engine
                         </h3>
                         <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                          All PDF page merging, page rotations, splitting, document deletion, and image resizing operations execute directly in your device’s local browser memory. By compiling modern C++ and Rust codecs into WebAssembly (Wasm), your computer processes documents at native speed without ever transmitting a single byte to remote server databases.
+                          PDF merging, splitting, page rotation, page deletion, watermarking, e-signing, image resizing, and passport photo cropping execute directly inside your browser&apos;s local memory via JavaScript and WebAssembly—so routine edits complete instantly without waiting for server queues.
                         </p>
                       </div>
 
                       {/* Pillar 2 */}
-                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
+                      <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
                         <div className="h-9 w-9 rounded-xl bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
                           <ShieldCheck className="h-4.5 w-4.5" />
                         </div>
                         <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
-                          Zero Server Retention &amp; GDPR Compliance
+                          Zero-Retention Ephemeral Processing
                         </h3>
                         <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                          We operate under a strict zero-knowledge framework. Whether you are signing an NDA, annotating sensitive payroll spreadsheets, or password-protecting tax returns, your files are never cached, archived, logged, or retained. This design satisfies international GDPR, CCPA, and HIPAA confidentiality guidelines by default.
+                          When you use server-assisted tools such as deep PDF compression, AES-256 QPDF encryption/unlock, AI OCR, or document translation, payloads travel over TLS/HTTPS, process transiently without building permanent file archives, and are purged right after your download finishes.
                         </p>
                       </div>
 
                       {/* Pillar 3 */}
-                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
+                      <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
                         <div className="h-9 w-9 rounded-xl bg-purple-600/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
                           <Sparkles className="h-4.5 w-4.5" />
                         </div>
@@ -792,25 +853,25 @@ function AppContent() {
                           Universal Format Interoperability
                         </h3>
                         <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                          Seamlessly bridge the gap between document formats. Convert PDFs to editable Word (DOCX) and Excel (XLSX), optimize massive camera RAW photos (DNG, CR2, NEF, ARW) into WebP or JPEG, generate high-definition animated MP4 videos with music from photo slideshows, and synthesize realistic voiceovers with our integrated Text to Speech (TTS) studio.
+                          Bridge documents, spreadsheets, images, and audio in one workspace. Convert between PDF, DOCX, XLSX, CSV, HTML, and image formats (JPG, PNG, WebP, SVG), or use AI OCR and Text-to-Speech when working with scanned papers and study notes.
                         </p>
                       </div>
 
                       {/* Pillar 4 */}
-                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
+                      <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
                         <div className="h-9 w-9 rounded-xl bg-amber-600/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
                           <Zap className="h-4.5 w-4.5" />
                         </div>
                         <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
-                          No Installation &amp; Zero File Size Paywalls
+                          No Installation &amp; Zero Account Walls
                         </h3>
                         <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                          Unlike desktop programs that require heavy 500MB software downloads, administrative computer permissions, or monthly subscription fees, PDF Toolkit Pro is immediately accessible from any modern web browser on Windows, macOS, Linux, ChromeOS, iPadOS, iOS, and Android without requiring extensions.
+                          Unlike desktop installers or freemium sites that lock downloads behind forced sign-ups and credit cards, PDF Toolkit Pro opens immediately in Chrome, Edge, Safari, and Firefox on Windows, macOS, Linux, iOS, and Android.
                         </p>
                       </div>
 
                       {/* Pillar 5 */}
-                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
+                      <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
                         <div className="h-9 w-9 rounded-xl bg-rose-600/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
                           <FileText className="h-4.5 w-4.5" />
                         </div>
@@ -818,36 +879,36 @@ function AppContent() {
                           Watermark-Free Professional Output
                         </h3>
                         <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                          We believe essential productivity tools should be transparent and accessible to everyone. Our tools never imprint annoying promotional watermarks, branding stamps, or artificial page restrictions onto your exported documents, guaranteeing that your resumes, contracts, and proposals remain 100% clean and professional.
+                          Every exported PDF, Word file, spreadsheet, and resized image is delivered clean—with zero promotional stamps, cover sheets, or artificial page caps on your resumes, invoices, and official forms.
                         </p>
                       </div>
 
                       {/* Pillar 6 */}
-                      <div className="p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/30 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
+                      <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-slate-200/70 dark:border-zinc-800/80 space-y-2.5">
                         <div className="h-9 w-9 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
                           <Laptop className="h-4.5 w-4.5" />
                         </div>
                         <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
-                          Smart Offline PWA Architecture
+                          Smart Offline-Ready PWA Support
                         </h3>
                         <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                          Engineered as a Progressive Web App (PWA) with responsive design guidelines, our client-side modules can run even on intermittent internet connections. Bookmark the workstation on your phone or desktop home screen for instant document manipulation wherever your work takes you.
+                          Built with Progressive Web App caching and keyboard shortcuts (Ctrl/Cmd+K to jump to any tool), client-side utilities keep working smoothly across slow or intermittent connections.
                         </p>
                       </div>
 
                     </div>
 
-                    {/* Deep-Dive Technical Guide & Educational Essay (Anti-Thin-Content Comprehensive Reference) */}
+                    {/* Deep-Dive Technical Guide & Comparison Reference */}
                     <div className="pt-8 border-t border-slate-200/80 dark:border-zinc-800/80 space-y-8">
                       <div className="space-y-3">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                          Technical Whitepaper &amp; Architectural Guide
+                          Technical Overview &amp; Architecture Reference
                         </span>
                         <h3 className="font-display text-lg sm:text-2xl font-bold text-slate-900 dark:text-zinc-50 tracking-tight">
-                          The Paradigm Shift: Understanding Client-Side PDF Architecture vs Legacy Cloud Converters
+                          How Hybrid Browser-First PDF Processing Balances Speed, Accuracy &amp; Privacy
                         </h3>
                         <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-4xl">
-                          For over two decades, digital document manipulation on the web relied on server-side processing queues. Users were forced to upload confidential spreadsheets, legal agreements, patient medical summaries, and payroll records over public networks to remote web servers. Those legacy servers cached file copies on disk, opened security attack surfaces, and routinely suffered from data breaches or unannounced retention policies. PDF Toolkit Pro eliminates this security vulnerability entirely by shifting execution into the browser itself.
+                          Traditional online PDF converters upload every file—even simple page rotations or two-file merges—to remote queues that retain documents for hours. PDF Toolkit Pro takes a browser-first approach: structural PDF and image edits run directly in your local memory, while heavy stream re-compression, QPDF AES-256 encryption, and AI vision tasks execute over encrypted ephemeral endpoints with zero permanent storage.
                         </p>
                       </div>
 
@@ -856,20 +917,46 @@ function AppContent() {
                           <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2">
                             <h4 className="font-display font-bold text-slate-900 dark:text-zinc-100 text-sm sm:text-base flex items-center gap-2">
                               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-blue-600 text-xs font-bold">1</span>
-                              WebAssembly (Wasm) Isolation &amp; Zero Network Footprint
+                              Client-Side PDF Object Assembly &amp; Local Memory Execution
                             </h4>
                             <p>
-                              By compiling native C++ and Rust document rendering libraries into binary WebAssembly modules, PDF Toolkit Pro executes document manipulation instructions directly inside your browser’s V8/SpiderMonkey sandbox. When you merge five 50-page PDF files, paginate legal discovery packets, or rotate upside-down scanned contracts, all byte-level stream parsing occurs strictly within your device’s local volatile RAM. No file packets are transmitted over internet transit routes, neutralizing risks of packet sniffing or man-in-the-middle exploits.
+                              When you merge contracts, extract page ranges, add Bates-style page numbers, draw a handwritten signature, or crop passport photos, byte streams are parsed and re-assembled directly inside your device&apos;s browser tab. Routine jobs never cross the public network, keeping sensitive drafts under your control.
                             </p>
                           </div>
 
                           <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2">
                             <h4 className="font-display font-bold text-slate-900 dark:text-zinc-100 text-sm sm:text-base flex items-center gap-2">
                               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 text-xs font-bold">2</span>
-                              Zero-Retention Privacy by Design (GDPR, HIPAA &amp; CCPA)
+                              Clear Separation Between Local &amp; Ephemeral Server Tools
                             </h4>
                             <p>
-                              Compliance with strict privacy mandates like the European Union’s General Data Protection Regulation (GDPR Article 25 &amp; 32) and the United States Health Insurance Portability and Accountability Act (HIPAA) requires safeguarding personally identifiable information (PII). Because PDF Toolkit Pro does not write uploaded documents to persistent server storage, your organization maintains 100% data custody. As soon as you complete your edits and close the browser tab, the local memory buffer is instantly garbage-collected.
+                              Transparency matters for privacy compliance. Read our{' '}
+                              <a
+                                href="/docs"
+                                onClick={(e) => {
+                                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                                    e.preventDefault();
+                                    navigate('/docs');
+                                  }
+                                }}
+                                className="text-blue-600 dark:text-blue-400 font-semibold hover:underline"
+                              >
+                                processing table in the User Guide
+                              </a>{' '}
+                              and our{' '}
+                              <a
+                                href="/privacy"
+                                onClick={(e) => {
+                                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                                    e.preventDefault();
+                                    navigate('/privacy');
+                                  }
+                                }}
+                                className="text-blue-600 dark:text-blue-400 font-semibold hover:underline"
+                              >
+                                Privacy Policy
+                              </a>{' '}
+                              to see exactly which tools stay 100% offline in your browser and which invoke transient HTTPS processing with automatic immediate cleanup.
                             </p>
                           </div>
                         </div>
@@ -878,33 +965,33 @@ function AppContent() {
                           <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2">
                             <h4 className="font-display font-bold text-slate-900 dark:text-zinc-100 text-sm sm:text-base flex items-center gap-2">
                               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-purple-100 text-purple-600 text-xs font-bold">3</span>
-                              Cryptographic AES-256 Protection &amp; ISO 32000 Standards
+                              ISO 32000 AES-256 Encryption &amp; Stream Optimization
                             </h4>
                             <p>
-                              Document security is governed by the international ISO 32000 standard. When encrypting confidential files with our Password Protect tool, the cryptographic keys are derived using standard PBKDF2/SHA-256 hashing and applied via AES-256 bit encryption handlers directly in-browser. Permissions governing printing, copying, and form extraction are baked securely into the document’s cross-reference table without passing plaintext master keys across any network.
+                              For password protection, unlocking authorized files, and aggressive Ghostscript-backed size reduction, our backend runs temporary single-job subprocesses that write only to isolated temporary buffers and delete intermediate files in a guaranteed cleanup handler as soon as the encrypted output streams back to you.
                             </p>
                           </div>
 
                           <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2">
                             <h4 className="font-display font-bold text-slate-900 dark:text-zinc-100 text-sm sm:text-base flex items-center gap-2">
                               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-amber-600 text-xs font-bold">4</span>
-                              Multi-Format Codecs: From RAW Photos to Animated MP4 Video
+                              Multi-Format Codecs: Documents, Spreadsheets, Photos &amp; Media
                             </h4>
                             <p>
-                              Beyond standard PDF operations, modern document workflows frequently require transforming camera RAW photos (DNG, Canon CR2/CR3, Nikon NEF, Sony ARW) and vector graphics into compressed WebP or PDF format. With our automated Image-to-Video and Optical Character Recognition (OCR) engines, users can convert static photo collections into engaging MP4 video presentations complete with audio accompaniment and cinematic zoom or pan transitions.
+                              Beyond PDF operations, transform photos and documents across DOCX, XLSX, CSV, SVG, WebP, PNG, and JPG, create MP4 slideshows with custom audio tracks using browser Canvas/MediaRecorder APIs, and convert long readings into spoken audio with Text to Speech.
                             </p>
                           </div>
                         </div>
                       </div>
 
                       {/* Side-by-Side Comparison Matrix */}
-                      <div className="p-6 rounded-2xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 space-y-4">
+                      <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 space-y-4">
                         <div className="space-y-1">
                           <h4 className="font-display font-bold text-slate-900 dark:text-zinc-100 text-sm sm:text-base">
-                            Comparison Matrix: Browser-Native (PDF Toolkit Pro) vs Traditional Cloud Converters
+                            Comparison Matrix: PDF Toolkit Pro vs Traditional Cloud Converters
                           </h4>
                           <p className="text-xs text-slate-500 dark:text-zinc-400">
-                            See how our architecture safeguards your sensitive files while boosting performance.
+                            How a browser-first architecture compares against account-gated cloud upload platforms.
                           </p>
                         </div>
 
@@ -913,35 +1000,35 @@ function AppContent() {
                             <thead>
                               <tr className="border-b border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400">
                                 <th className="py-2.5 pr-4 font-semibold">Evaluation Criteria</th>
-                                <th className="py-2.5 px-4 font-semibold text-blue-600 dark:text-blue-400">PDF Toolkit Pro (In-Browser)</th>
+                                <th className="py-2.5 px-4 font-semibold text-blue-600 dark:text-blue-400">PDF Toolkit Pro</th>
                                 <th className="py-2.5 pl-4 font-semibold text-slate-500">Traditional Cloud Converters</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200/70 dark:divide-zinc-800/70 text-slate-700 dark:text-zinc-300">
                               <tr>
-                                <td className="py-3 pr-4 font-medium">Server File Upload Required?</td>
-                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">No — 100% processed in local RAM</td>
-                                <td className="py-3 pl-4 text-rose-600 dark:text-rose-400">Yes — files uploaded across the web</td>
+                                <td className="py-3 pr-4 font-medium">Core Merge, Split &amp; Image Edits</td>
+                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Processed locally inside browser RAM</td>
+                                <td className="py-3 pl-4 text-rose-600 dark:text-rose-400">Every file uploaded to remote queues</td>
                               </tr>
                               <tr>
-                                <td className="py-3 pr-4 font-medium">Server Data Retention &amp; Logs</td>
-                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Zero logs, zero caching, zero backups</td>
-                                <td className="py-3 pl-4 text-rose-600 dark:text-rose-400">Stored on server disks for 1 to 24 hours</td>
+                                <td className="py-3 pr-4 font-medium">Document Storage &amp; Retention</td>
+                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Zero permanent file archives; ephemeral temp cleanup</td>
+                                <td className="py-3 pl-4 text-rose-600 dark:text-rose-400">Cached on server disks for hours</td>
                               </tr>
                               <tr>
                                 <td className="py-3 pr-4 font-medium">Processing Speed &amp; Latency</td>
-                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Instant — native device CPU execution</td>
-                                <td className="py-3 pl-4 text-amber-600 dark:text-amber-400">Slow — limited by upload/download speeds</td>
+                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Instant local execution on core tools</td>
+                                <td className="py-3 pl-4 text-amber-600 dark:text-amber-400">Limited by upload/download queue wait times</td>
                               </tr>
                               <tr>
                                 <td className="py-3 pr-4 font-medium">Document Watermarking</td>
-                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">100% Watermark-Free for all users</td>
+                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">100% Watermark-Free output</td>
                                 <td className="py-3 pl-4 text-rose-600 dark:text-rose-400">Often stamps promotional watermarks</td>
                               </tr>
                               <tr>
-                                <td className="py-3 pr-4 font-medium">Usage Paywalls &amp; Credit Cards</td>
-                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Free forever with unlimited daily tasks</td>
-                                <td className="py-3 pl-4 text-amber-600 dark:text-amber-400">Restricted to 2 tasks/day without subscription</td>
+                                <td className="py-3 pr-4 font-medium">Usage Paywalls &amp; Sign-Ups</td>
+                                <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Free access with no account required</td>
+                                <td className="py-3 pl-4 text-amber-600 dark:text-amber-400">Often limited to 1–2 free tasks/day</td>
                               </tr>
                             </tbody>
                           </table>
@@ -953,95 +1040,95 @@ function AppContent() {
                 </section>
 
                 {/* 3. Frequently Asked Questions (Expanded & Comprehensive) */}
-                <section className="py-12 bg-slate-50/50 dark:bg-zinc-900/20 border-t border-b border-slate-200 dark:border-zinc-900 px-4 sm:px-6 lg:px-8 xl:px-12">
+                <section className="py-12 bg-white dark:bg-zinc-950 border-t border-b border-slate-200 dark:border-zinc-900 px-4 sm:px-6 lg:px-8 xl:px-12">
                   <div className="max-w-[1850px] mx-auto space-y-6">
                     <div className="text-center max-w-3xl mx-auto space-y-1">
                       <h2 className="font-display text-lg sm:text-2xl font-bold text-slate-900 dark:text-zinc-50 tracking-tight">
                         Frequently Asked Questions
                       </h2>
                       <p className="text-slate-400 text-xs sm:text-sm">
-                        Everything you need to know about our browser-native document tools, privacy guardrails, and file conversions.
+                        Everything you need to know about browser-native document processing, ephemeral AI tools, and file compatibility.
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-                      <div className="p-4 bg-white dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
+                      <div className="p-4 bg-slate-50/70 dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
                         <h3 className="font-bold text-slate-900 dark:text-zinc-200 text-xs sm:text-sm flex items-center gap-1.5">
                           <HelpCircle className="h-4 w-4 text-blue-500 shrink-0" />
                           Are my sensitive documents secure?
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                          Absolutely. All PDF merges, rotations, splits, and image conversions happen entirely client-side inside your browser memory. Your files never touch a remote server.
+                          Yes. Core PDF merges, splits, rotations, e-signatures, and image conversions execute locally inside your browser. Server-assisted tools (AI OCR, translation, deep compression, AES-256 protection) run over HTTPS and delete temporary files immediately.
                         </p>
                       </div>
 
-                      <div className="p-4 bg-white dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
+                      <div className="p-4 bg-slate-50/70 dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
                         <h3 className="font-bold text-slate-900 dark:text-zinc-200 text-xs sm:text-sm flex items-center gap-1.5">
                           <HelpCircle className="h-4 w-4 text-blue-500 shrink-0" />
                           Is PDF Toolkit Pro really 100% free?
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                          Yes! There are no hidden fees, paywalls, or forced subscriptions. All core tools, including the Online PDF Editor, image compressor, and PDF merger, are completely free forever.
+                          Yes! There are no forced subscriptions, hidden fees, or sign-up gates. All PDF, image, and AI utilities are open and free to use, sustained by non-intrusive ads and optional community support.
                         </p>
                       </div>
 
-                      <div className="p-4 bg-white dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
+                      <div className="p-4 bg-slate-50/70 dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
                         <h3 className="font-bold text-slate-900 dark:text-zinc-200 text-xs sm:text-sm flex items-center gap-1.5">
                           <HelpCircle className="h-4 w-4 text-blue-500 shrink-0" />
                           Do I need to install any software or plugins?
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                          No installation is required. Everything runs directly in your standard web browser (Chrome, Edge, Safari, Firefox) on both desktop computers and mobile devices.
+                          No installation is required. Everything runs directly in Chrome, Edge, Safari, or Firefox across Windows, macOS, Linux, iOS, and Android devices.
                         </p>
                       </div>
 
-                      <div className="p-4 bg-white dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
+                      <div className="p-4 bg-slate-50/70 dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
                         <h3 className="font-bold text-slate-900 dark:text-zinc-200 text-xs sm:text-sm flex items-center gap-1.5">
                           <HelpCircle className="h-4 w-4 text-blue-500 shrink-0" />
                           Can I electronically sign documents safely?
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                          Yes, our interactive Sign PDF and Draw Signature tools allow you to draw or type your electronic signature and stamp it securely onto any document page with complete local flattening.
+                          Yes, our Sign PDF and Draw Signature tools allow you to draw, upload, or type your signature and flatten it locally onto your PDF pages without uploading contracts anywhere.
                         </p>
                       </div>
 
-                      <div className="p-4 bg-white dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
+                      <div className="p-4 bg-slate-50/70 dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
                         <h3 className="font-bold text-slate-900 dark:text-zinc-200 text-xs sm:text-sm flex items-center gap-1.5">
                           <HelpCircle className="h-4 w-4 text-blue-500 shrink-0" />
                           What image formats can I convert to video?
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                          Our new Image to Video tool supports JPG, PNG, WebP, GIF, BMP, TIFF, SVG, and camera RAW formats. You can also upload custom background music (MP3, WAV) and export MP4 videos.
+                          Our Image to Video tool supports JPG, PNG, WebP, GIF, BMP, TIFF, and SVG slides. You can add custom background music (MP3, WAV) and export video directly in the browser.
                         </p>
                       </div>
 
-                      <div className="p-4 bg-white dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
+                      <div className="p-4 bg-slate-50/70 dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
                         <h3 className="font-bold text-slate-900 dark:text-zinc-200 text-xs sm:text-sm flex items-center gap-1.5">
                           <HelpCircle className="h-4 w-4 text-blue-500 shrink-0" />
                           Does PDF compression degrade visual quality?
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                          Our intelligent compression algorithms strip unnecessary binary metadata and optimize embedded graphics so your PDFs remain crisp while shrinking in file size by up to 80%.
+                          Compression presets (Screen, eBook, Print) downsample heavy images and strip redundant metadata while preserving vector text crispness for government portals and email attachments.
                         </p>
                       </div>
 
-                      <div className="p-4 bg-white dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
+                      <div className="p-4 bg-slate-50/70 dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
                         <h3 className="font-bold text-slate-900 dark:text-zinc-200 text-xs sm:text-sm flex items-center gap-1.5">
                           <HelpCircle className="h-4 w-4 text-blue-500 shrink-0" />
                           How does the AI OCR document scanner work?
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                          Our optical character recognition uses neural vision models to scan photos and PDF pages, extracting clean text and spreadsheet tables into editable formats in seconds.
+                          Our AI OCR scanner extracts selectable text and structured table data from scanned PDFs and photos—helpful for invoices, forms, and lecture notes—without keeping copies on disk.
                         </p>
                       </div>
 
-                      <div className="p-4 bg-white dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
+                      <div className="p-4 bg-slate-50/70 dark:bg-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 space-y-1.5">
                         <h3 className="font-bold text-slate-900 dark:text-zinc-200 text-xs sm:text-sm flex items-center gap-1.5">
                           <HelpCircle className="h-4 w-4 text-blue-500 shrink-0" />
                           Will there be any watermark on my files?
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                          Never. All files generated or edited through PDF Toolkit Pro are 100% clean with zero watermarks, advertisements, or branding on your documents.
+                          Never. All files generated or edited through PDF Toolkit Pro are 100% clean with zero promotional watermarks or branding added to your documents.
                         </p>
                       </div>
                     </div>
@@ -1108,6 +1195,7 @@ function AppContent() {
               user={user}
               isDonationDisabled={isDonationDisabled}
               onToggleDonation={(disabled) => setIsDonationDisabled(disabled)}
+              isPricingRoute={activeTab === 'pricing'}
             />
           )
         ) : activeTab === 'blog' ? (
@@ -1116,7 +1204,6 @@ function AppContent() {
           <ContactView
             user={user}
             onLoginRequest={() => {
-              setAuthMode('login');
               setShowAuthModal(true);
             }}
           />
@@ -1135,7 +1222,6 @@ function AppContent() {
             onAddRecentFile={handleAddRecentFile}
             onNavigateToBlog={(postId) => navigate(postId ? `/blog/${postId}` : '/blog')}
             onLoginRequest={() => {
-              setAuthMode('login');
               setShowAuthModal(true);
             }}
           />
@@ -1149,7 +1235,7 @@ function AppContent() {
         <Footer setActiveTab={(tab) => navigate('/' + (tab === 'tools' ? '' : tab))} setSelectedToolId={(id) => navigate(id ? '/tools/' + id : '/')} isDonationDisabled={isDonationDisabled} />
       )}
 
-      {/* Breathtaking Authentication Modal Popover */}
+      {/* Administrator Sign In Modal */}
       {showAuthModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/65 backdrop-blur-sm animate-fade-in">
           <div className="bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative space-y-6">
@@ -1162,10 +1248,10 @@ function AppContent() {
 
             <div className="text-center space-y-1">
               <h2 className="text-2xl font-bold font-display text-slate-900 dark:text-zinc-50">
-                {authMode === 'login' ? 'Welcome Back' : 'Create Sandbox Account'}
+                Administrator Sign In
               </h2>
               <p className="text-xs text-slate-400 dark:text-zinc-500">
-                Activate access, track document metrics, and utilize advanced Gemini features.
+                Sign in with an authorized administrator account to manage guides and support tickets.
               </p>
             </div>
 
@@ -1176,27 +1262,13 @@ function AppContent() {
               </div>
             )}
 
-            <form onSubmit={authMode === 'login' ? handleLogin : handleSignup} className="space-y-4">
-              {authMode === 'signup' && (
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Username</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="johndoe"
-                    value={usernameInput}
-                    onChange={(e) => setUsernameInput(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/40 rounded-xl outline-none focus:border-blue-500 text-sm dark:text-zinc-100"
-                  />
-                </div>
-              )}
-
+            <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Email Address</label>
                 <input
                   type="email"
                   required
-                  placeholder="name@company.com"
+                  placeholder="admin@pdftoolkitpro.online"
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/40 rounded-xl outline-none focus:border-blue-500 text-sm dark:text-zinc-100"
@@ -1204,7 +1276,7 @@ function AppContent() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Security Password</label>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
                 <input
                   type="password"
                   required
@@ -1219,22 +1291,9 @@ function AppContent() {
                 type="submit"
                 className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm cursor-pointer transition-all hover:scale-[1.01]"
               >
-                {authMode === 'login' ? 'Sign In Securely' : 'Register Account'}
+                Sign In Securely
               </button>
             </form>
-
-            <div className="text-center pt-2 border-t border-slate-100 dark:border-zinc-900">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode(authMode === 'login' ? 'signup' : 'login');
-                  setAuthError(null);
-                }}
-                className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
-              >
-                {authMode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Log In'}
-              </button>
-            </div>
           </div>
         </div>
       )}

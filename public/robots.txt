@@ -2,11 +2,20 @@ User-agent: *
 Allow: /
 Allow: /ads.txt
 Allow: /sitemap.xml
-Allow: /sitemap*.xml
+Allow: /sitemap-images.xml
 Allow: /api/config
-Allow: /api/auth/me
 Disallow: /admin
 Disallow: /api/
+Disallow: /tools/canonical_tag_test
+
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Google-adstxt
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
 
 Sitemap: https://pdftoolkitpro.online/sitemap.xml
 Sitemap: https://pdftoolkitpro.online/sitemap-images.xml

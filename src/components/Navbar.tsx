@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { 
-  FileText, Search, Sun, Moon, LogIn, User, Laptop, 
-  Settings, LogOut, Ticket, Heart, CreditCard, Sparkles, X, Menu,
-  Compass, Zap, ArrowRight, Layers
+  FileText, Search, Sun, Moon, Laptop, 
+  Settings, LogOut, Ticket, Heart, Sparkles, X, Menu,
+  Compass, ArrowRight, Layers
 } from 'lucide-react';
 import { User as UserType } from '../types';
 
 interface NavbarProps {
   user: UserType | null;
-  onLoginClick: () => void;
   onLogout: () => void;
   activeTab: string;
   setActiveTab: (tab: string) => void;
@@ -16,14 +15,11 @@ interface NavbarProps {
   setDarkMode: (dark: boolean) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  favorites: string[];
-  setSelectedToolId: (id: string | null) => void;
   isDonationDisabled?: boolean;
 }
 
 export default function Navbar({
   user,
-  onLoginClick,
   onLogout,
   activeTab,
   setActiveTab,
@@ -31,8 +27,6 @@ export default function Navbar({
   setDarkMode,
   searchQuery,
   setSearchQuery,
-  favorites,
-  setSelectedToolId,
   isDonationDisabled = false,
 }: NavbarProps) {
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
@@ -148,6 +142,24 @@ export default function Navbar({
               Blog
             </a>
 
+            <a
+              id="nav-docs-tab"
+              href="/docs"
+              onClick={(e) => {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                  e.preventDefault();
+                  handleNavClick('docs');
+                }
+              }}
+              className={`text-xs lg:text-sm font-medium px-2.5 lg:px-3 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap no-underline ${
+                activeTab === 'docs' 
+                  ? 'text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-500/10 font-bold' 
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+              }`}
+            >
+              User Guide
+            </a>
+
             {user?.role === 'admin' && (
               <a
                 id="nav-admin-tab"
@@ -211,8 +223,8 @@ export default function Navbar({
             {darkMode ? <Sun className="h-4.5 w-4.5 text-amber-500" /> : <Moon className="h-4.5 w-4.5 text-slate-700" />}
           </button>
 
-          {/* User Auth Controls */}
-          {user ? (
+          {/* User Auth Controls (Visible only when Admin/User session is active) */}
+          {user && (
             <div className="relative">
               <button
                 id="profile-dropdown-btn"
@@ -303,15 +315,6 @@ export default function Navbar({
                 </>
               )}
             </div>
-          ) : (
-            <button
-              id="nav-login-btn"
-              onClick={onLoginClick}
-              className="flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/10 px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              Sign In
-            </button>
           )}
         </div>
 
@@ -433,6 +436,27 @@ export default function Navbar({
                 <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
               </a>
 
+              <a
+                href="/docs"
+                onClick={(e) => {
+                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                    e.preventDefault();
+                    handleNavClick('docs');
+                  }
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer no-underline ${
+                  activeTab === 'docs' 
+                    ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold' 
+                    : 'text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800/50'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Layers className="h-4.5 w-4.5 text-indigo-500" />
+                  <span>User Guide & Docs</span>
+                </div>
+                <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+              </a>
+
               {(!isDonationDisabled || user?.role === 'admin') && (
                 <a
                   href="/pricing"
@@ -484,9 +508,9 @@ export default function Navbar({
               )}
             </div>
 
-            {/* Account & Profile Section for Mobile */}
-            <div className="pt-3 border-t border-slate-100 dark:border-zinc-800">
-              {user ? (
+            {/* Account & Profile Section for Mobile (Shown only if signed in) */}
+            {user && (
+              <div className="pt-3 border-t border-slate-100 dark:border-zinc-800">
                 <div className="space-y-2">
                   <div className="p-3 bg-slate-50 dark:bg-zinc-900 rounded-xl flex items-center justify-between">
                     <div className="flex items-center gap-2.5 truncate">
@@ -518,19 +542,8 @@ export default function Navbar({
                     </button>
                   </div>
                 </div>
-              ) : (
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    onLoginClick();
-                  }}
-                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 cursor-pointer"
-                >
-                  <LogIn className="h-4 w-4" />
-                  <span>Sign In to Account</span>
-                </button>
-              )}
-            </div>
+              </div>
+            )}
 
           </div>
         </div>

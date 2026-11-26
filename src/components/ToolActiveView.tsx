@@ -10,26 +10,27 @@ import {
 } from 'lucide-react';
 import { 
   mergePDFs, splitPDF, rotatePDF, deletePDFPages, 
-  extractPDFPages, addPageNumbers, addWatermark, addSignatureToPDF 
+  extractPDFPages, addPageNumbers, addWatermark, addSignatureToPDF, unlockPDF 
 } from '../utils/pdfUtils';
 import ToolSeoFooter from './ToolSeoFooter';
 import { allToolsList } from '../data/tools';
 import { Tool } from '../types';
+import lazyWithRetry from '../utils/lazyWithRetry';
 
-const OnlinePdfEditor = React.lazy(() => import('./OnlinePdfEditor'));
-const InteractiveSignPdf = React.lazy(() => import('./InteractiveSignPdf'));
-const InteractiveDeletePdf = React.lazy(() => import('./InteractiveDeletePdf'));
-const InteractiveRotatePdf = React.lazy(() => import('./InteractiveRotatePdf'));
-const CropImageWorkstation = React.lazy(() => import('./CropImageWorkstation'));
-const PassportPhotoWorkstation = React.lazy(() => import('./PassportPhotoWorkstation'));
-const TextToSpeechWorkstation = React.lazy(() => import('./TextToSpeechWorkstation'));
-const GrammarWorkstation = React.lazy(() => import('./GrammarWorkstation'));
-const MergePdfWorkstation = React.lazy(() => import('./MergePdfWorkstation'));
-const CanonicalTestWorkstation = React.lazy(() => import('./CanonicalTestWorkstation'));
-const PdfMetadataEditorWorkstation = React.lazy(() => import('./PdfMetadataEditorWorkstation'));
-const BatchProcessorWorkstation = React.lazy(() => import('./BatchProcessorWorkstation'));
-const PdfOcrWorkstation = React.lazy(() => import('./PdfOcrWorkstation'));
-const ImageToVideoWorkstation = React.lazy(() => import('./ImageToVideoWorkstation'));
+const OnlinePdfEditor = lazyWithRetry(() => import('./OnlinePdfEditor'));
+const InteractiveSignPdf = lazyWithRetry(() => import('./InteractiveSignPdf'));
+const InteractiveDeletePdf = lazyWithRetry(() => import('./InteractiveDeletePdf'));
+const InteractiveRotatePdf = lazyWithRetry(() => import('./InteractiveRotatePdf'));
+const CropImageWorkstation = lazyWithRetry(() => import('./CropImageWorkstation'));
+const PassportPhotoWorkstation = lazyWithRetry(() => import('./PassportPhotoWorkstation'));
+const TextToSpeechWorkstation = lazyWithRetry(() => import('./TextToSpeechWorkstation'));
+const GrammarWorkstation = lazyWithRetry(() => import('./GrammarWorkstation'));
+const MergePdfWorkstation = lazyWithRetry(() => import('./MergePdfWorkstation'));
+const CanonicalTestWorkstation = lazyWithRetry(() => import('./CanonicalTestWorkstation'));
+const PdfMetadataEditorWorkstation = lazyWithRetry(() => import('./PdfMetadataEditorWorkstation'));
+const BatchProcessorWorkstation = lazyWithRetry(() => import('./BatchProcessorWorkstation'));
+const PdfOcrWorkstation = lazyWithRetry(() => import('./PdfOcrWorkstation'));
+const ImageToVideoWorkstation = lazyWithRetry(() => import('./ImageToVideoWorkstation'));
 
 interface ToolActiveViewProps {
   toolId: string;
@@ -47,7 +48,7 @@ export default function ToolActiveView({ toolId, onBack, user, onAddRecentFile }
     description: 'Process PDF files.', 
     id: toolId,
     category: 'pdf',
-    icon: FileText
+    icon: 'FileText'
   };
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -332,6 +333,20 @@ export default function ToolActiveView({ toolId, onBack, user, onAddRecentFile }
           size: formatBytes(encryptedBytes.length),
           type: 'application/pdf',
           toolUsed: 'Protect PDF',
+        });
+      }
+
+      else if (toolId === 'unlock_pdf') {
+        if (uploadedFiles.length === 0) throw new Error('Please upload a PDF file to unlock.');
+        const unlockedBytes = await unlockPDF(uploadedFiles[0], pdfPassword);
+        const name = `unlocked_${uploadedFiles[0].name}`;
+        
+        setSuccessResult({ type: 'application/pdf', name, bytes: unlockedBytes });
+        onAddRecentFile({
+          name,
+          size: formatBytes(unlockedBytes.length),
+          type: 'application/pdf',
+          toolUsed: 'Unlock PDF',
         });
       }
 
@@ -1140,6 +1155,22 @@ export default function ToolActiveView({ toolId, onBack, user, onAddRecentFile }
               />
               <p className="text-[10px] text-slate-400 mt-2">
                 This password will be required to open or view the document contents. Keep it safe.
+              </p>
+            </div>
+          )}
+
+          {toolId === 'unlock_pdf' && (
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-400 mb-2">PDF Password (If Protected)</label>
+              <input
+                type="password"
+                placeholder="Enter document password (or leave blank to remove edit/print restrictions)"
+                value={pdfPassword}
+                onChange={(e) => setPdfPassword(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/40 rounded-xl outline-none focus:border-blue-500 dark:text-zinc-100 font-mono text-sm"
+              />
+              <p className="text-[10px] text-slate-400 mt-2">
+                Removes security restrictions or viewing passwords so your PDF can be edited, printed, or copied without prompts.
               </p>
             </div>
           )}

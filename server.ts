@@ -853,6 +853,57 @@ async function startServer() {
     }
   });
 
+  // Unlock / Decrypt PDF Endpoint using Ghostscript
+  app.post('/api/pdf/unlock', async (req, res) => {
+    const { pdfBase64, password } = req.body;
+    
+    if (!pdfBase64) return res.status(400).json({ error: 'No PDF data provided' });
+
+    const tmpDir = os.tmpdir();
+    const inputPath = path.join(tmpDir, `unlock_in_${Date.now()}_${Math.random().toString(36).substring(7)}.pdf`);
+    const outputPath = path.join(tmpDir, `unlock_out_${Date.now()}_${Math.random().toString(36).substring(7)}.pdf`);
+
+    try {
+      const pdfBuffer = Buffer.from(pdfBase64, 'base64');
+      await fsPromises.writeFile(inputPath, pdfBuffer);
+
+      const gsArgs = [
+        '-sDEVICE=pdfwrite',
+        '-dCompatibilityLevel=1.4',
+        '-dNOPAUSE',
+        '-dQUIET',
+        '-dBATCH',
+      ];
+
+      if (password) {
+        gsArgs.push(`-sPDFPassword=${password}`);
+      }
+
+      gsArgs.push(`-sOutputFile=${outputPath}`);
+      gsArgs.push(inputPath);
+
+      await execFileAsync('gs', gsArgs);
+
+      const unlockedBuffer = await fsPromises.readFile(outputPath);
+      const unlockedBase64 = unlockedBuffer.toString('base64');
+
+      res.json({ success: true, pdfBase64: unlockedBase64 });
+    } catch (err: any) {
+      console.error('PDF unlock failed:', err);
+      res.status(400).json({ 
+        error: 'Incorrect password or unable to decrypt this PDF. Please verify your password.',
+        details: err.message 
+      });
+    } finally {
+      try {
+        if (fs.existsSync(inputPath)) await fsPromises.unlink(inputPath);
+        if (fs.existsSync(outputPath)) await fsPromises.unlink(outputPath);
+      } catch (cleanupErr) {
+        // ignore cleanup error
+      }
+    }
+  });
+
   // Compress PDF Endpoint using Ghostscript
   app.post('/api/pdf/compress', async (req, res) => {
     const { pdfBase64, compressionLevel } = req.body;
@@ -1281,7 +1332,7 @@ OCR TEXT:
     res.status(200);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('Cache-Control', 'public, max-age=300');
     
     const publicAds = path.join(process.cwd(), 'public', 'ads.txt');
     const distAds = path.join(process.cwd(), 'dist', 'ads.txt');
@@ -1358,7 +1409,7 @@ OCR TEXT:
   // Serve sitemap-images.xml
   app.get('/sitemap-images.xml', (req, res) => {
     res.type('application/xml');
-    const activeTools = allToolsList.filter(tool => !tool.hidden && !tool.disabled);
+    const activeTools = allToolsList.filter(tool => !tool.hidden && !tool.disabled && tool.id !== 'canonical_tag_test');
     const toolUrls = activeTools.map(t => ({
       loc: `https://pdftoolkitpro.online/tools/${getToolSlug(t)}`,
       img: `https://pdftoolkitpro.online/og-image.svg?title=${encodeURIComponent(t.name)}`,
@@ -1385,27 +1436,12 @@ OCR TEXT:
     const staticUrls = [
       '/', '/tools', '/converter', '/blog', '/pricing', '/donation', '/docs', '/contact', '/about', '/privacy', '/cookies', '/terms', '/disclaimer'
     ];
-    const toolUrls = allToolsList.filter(t => !t.hidden && !t.disabled).map(t => '/tools/' + (t.slug || t.id));
-    const allKnownBlogIds = [
-      'image-to-video-converter-turn-photos-into-mp4-with-music',
-      'how-to-compress-image-online-free-without-losing-quality',
-      'how-to-resize-image-online-free-by-pixel-and-percentage',
-      'how-to-convert-image-format-online-free-jpg-png-webp',
-      'how-to-crop-image-online-free-custom-aspect-ratios',
-      'how-to-edit-pdf-metadata-online-free',
-      'how-to-extract-pdf-pages-online-free',
-      'how-to-delete-pdf-pages-online-free',
-      'how-to-rotate-pdf-pages-online-free-permanently',
-      'how-to-compress-pdf-online-free-reduce-file-size',
-      'how-to-split-pdf-online-free',
-      'how-to-merge-pdf-files-online-free',
-      'online-pdf-editor-how-to-edit-pdf-files-online-for-free',
-      'b_001',
-      'b_002',
-      'b_003'
-    ];
+    const toolUrls = allToolsList
+      .filter(t => !t.hidden && !t.disabled && t.id !== 'canonical_tag_test')
+      .map(t => '/tools/' + (t.slug || t.id));
+    const initialBlogIds = initialBlogPosts.map(b => b.id);
     const dbBlogIds = (db.blogPosts && db.blogPosts.length > 0) ? db.blogPosts.map(b => b.id) : [];
-    const blogUrls = Array.from(new Set([...allKnownBlogIds, ...dbBlogIds])).map(id => '/blog/' + id);
+    const blogUrls = Array.from(new Set([...initialBlogIds, ...dbBlogIds])).map(id => '/blog/' + id);
     const urls = Array.from(new Set([...staticUrls, ...toolUrls, ...blogUrls]));
     const today = new Date().toISOString().split('T')[0];
     
@@ -1556,8 +1592,8 @@ OCR TEXT:
     next();
   });
 
-  // Serve static assets from public/ folder (logos, favicons, robots, ads, etc.)
-  app.use(express.static(path.join(process.cwd(), 'public')));
+  // Serve static assets from public/ folder (index: false so '/' always reaches SSR HTML builder)
+  app.use(express.static(path.join(process.cwd(), 'public'), { index: false }));
 
   // Direct Logo Download Endpoint
   app.get('/download-logo', (req, res) => {
@@ -1735,7 +1771,7 @@ OCR TEXT:
     
     out = out.replace('</head>', `${seoTags}\n  </head>`);
 
-    // Helper to format basic markdown into readable HTML for search bots
+    // Helper to format basic markdown into readable HTML for search bots & initial SSR
     const formatMarkdownToHtml = (md: string) => {
       return md
         .replace(/^### (.*$)/gim, '<h3 style="font-size: 1.25rem; font-weight: 700; color: #1e293b; margin: 1.5rem 0 0.5rem;">$1</h3>')
@@ -1748,37 +1784,49 @@ OCR TEXT:
         .replace(/^[\*\-] (.*$)/gim, '<li style="margin-bottom: 0.5rem; line-height: 1.6;">$1</li>');
     };
 
-    // Inject page-specific noscript fallback for search engine bots & Google AdSense crawler
-    let noscriptBotContent = '';
+    const sharedFooterHtml = `
+      <footer style="margin-top: 3rem; border-top: 1px solid #e2e8f0; padding-top: 1.5rem; font-size: 0.9rem; color: #64748b; display: flex; flex-wrap: wrap; gap: 1.25rem;">
+        <a href="/" style="color: #2563eb; text-decoration: none;">Home</a>
+        <a href="/tools" style="color: #2563eb; text-decoration: none;">All Tools</a>
+        <a href="/blog" style="color: #2563eb; text-decoration: none;">Blog &amp; Guides</a>
+        <a href="/docs" style="color: #2563eb; text-decoration: none;">User Guide</a>
+        <a href="/about" style="color: #2563eb; text-decoration: none;">About Us</a>
+        <a href="/pricing" style="color: #2563eb; text-decoration: none;">Free Pledge &amp; Support</a>
+        <a href="/privacy" style="color: #2563eb; text-decoration: none;">Privacy Policy</a>
+        <a href="/terms" style="color: #2563eb; text-decoration: none;">Terms of Service</a>
+        <a href="/cookies" style="color: #2563eb; text-decoration: none;">Cookie Policy</a>
+        <a href="/disclaimer" style="color: #2563eb; text-decoration: none;">Disclaimer</a>
+        <a href="/contact" style="color: #2563eb; text-decoration: none;">Contact Support</a>
+      </footer>`;
+
+    // Inject page-specific semantic HTML directly inside #root so crawlers (including JS/pre-JS analyzers & AdSense)
+    // always see full structured content before React mounts via createRoot().
+    let ssrRootContent = '';
 
     if (matchedTool) {
-      noscriptBotContent = `
-    <noscript>
-      <div style="padding: 2.5rem 1.5rem; max-width: 1100px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; color: #1e293b;">
+      ssrRootContent = `
+      <main style="padding: 2.5rem 1.5rem; max-width: 1100px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; color: #1e293b;">
         <nav aria-label="Breadcrumb" style="margin-bottom: 1.25rem; font-size: 0.9rem; color: #64748b;">
           <a href="/" style="color: #2563eb; text-decoration: none;">Home</a> &gt; <a href="/tools" style="color: #2563eb; text-decoration: none;">Tools</a> &gt; <span style="color: #0f172a; font-weight: 600;">${matchedTool.name}</span>
         </nav>
-        <h1 style="font-size: 2.4rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem; line-height: 1.2;">${matchedToolSeo?.h1 || matchedTool.h1 || matchedTool.name}</h1>
-        <p style="font-size: 1.15rem; color: #475569; max-width: 880px; line-height: 1.6; margin-bottom: 2rem;">${desc}</p>
-        
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem; line-height: 1.2;">${matchedToolSeo?.h1 || matchedTool.h1 || matchedTool.name}</h1>
+        <p style="font-size: 1.1rem; color: #475569; max-width: 880px; line-height: 1.6; margin-bottom: 2rem;">${desc}</p>
         ${matchedToolSeo?.howToSteps && matchedToolSeo.howToSteps.length > 0 ? `
-        <div style="margin: 2rem 0; background: #f8fafc; padding: 2rem; border-radius: 16px; border: 1px solid #e2e8f0;">
-          <h2 style="font-size: 1.4rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem;">How to use ${matchedTool.name} Online for Free</h2>
+        <section style="margin: 2rem 0; background: #f8fafc; padding: 2rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+          <h2 style="font-size: 1.4rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem;">How to Use ${matchedTool.name} Online for Free</h2>
           <ol style="line-height: 1.9; color: #334155; padding-left: 1.5rem; font-size: 1rem;">
             ${matchedToolSeo.howToSteps.map((s: any) => `<li style="margin-bottom: 0.75rem;"><strong>${s.title}:</strong> ${s.description}</li>`).join('')}
           </ol>
-        </div>` : ''}
-
+        </section>` : ''}
         ${matchedTool.features && matchedTool.features.length > 0 ? `
-        <div style="margin: 2rem 0;">
+        <section style="margin: 2rem 0;">
           <h2 style="font-size: 1.3rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem;">Key Features &amp; Capabilities</h2>
           <ul style="line-height: 1.8; color: #334155; padding-left: 1.5rem;">
             ${matchedTool.features.map((f: string) => `<li>${f}</li>`).join('')}
           </ul>
-        </div>` : ''}
-
+        </section>` : ''}
         ${matchedTool.faqs && matchedTool.faqs.length > 0 ? `
-        <div style="margin: 2.5rem 0;">
+        <section style="margin: 2.5rem 0;">
           <h2 style="font-size: 1.4rem; font-weight: 700; color: #0f172a; margin-bottom: 1.25rem;">Frequently Asked Questions</h2>
           <div style="display: grid; gap: 1.25rem;">
             ${matchedTool.faqs.map((faq: any) => `
@@ -1788,42 +1836,83 @@ OCR TEXT:
               </div>
             `).join('')}
           </div>
-        </div>` : ''}
-
-        <div style="margin-top: 3rem; border-top: 1px solid #e2e8f0; padding-top: 1.5rem; display: flex; gap: 1.5rem; flex-wrap: wrap;">
-          <a href="/tools" style="color: #2563eb; text-decoration: underline; font-weight: 600;">&larr; Browse All 40+ Document Tools</a>
-          <a href="/blog" style="color: #2563eb; text-decoration: underline; font-weight: 600;">Latest Guides &amp; Tutorials</a>
-          <a href="/" style="color: #2563eb; text-decoration: underline; font-weight: 600;">Home</a>
-        </div>
-      </div>
-    </noscript>`;
+        </section>` : ''}
+        ${sharedFooterHtml}
+      </main>`;
     } else if (matchedBlog) {
       const blogHtmlContent = formatMarkdownToHtml(matchedBlog.content || '');
-      noscriptBotContent = `
-    <noscript>
-      <div style="padding: 2.5rem 1.5rem; max-width: 900px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; color: #1e293b;">
+      ssrRootContent = `
+      <main style="padding: 2.5rem 1.5rem; max-width: 900px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; color: #1e293b;">
         <nav aria-label="Breadcrumb" style="margin-bottom: 1.25rem; font-size: 0.9rem; color: #64748b;">
           <a href="/" style="color: #2563eb; text-decoration: none;">Home</a> &gt; <a href="/blog" style="color: #2563eb; text-decoration: none;">Blog</a> &gt; <span style="color: #0f172a; font-weight: 600;">${matchedBlog.title}</span>
         </nav>
         <div style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #2563eb; margin-bottom: 0.5rem;">
-          ${matchedBlog.category || 'Tutorial'} &bull; ${matchedBlog.readTime || '5 min read'} &bull; ${matchedBlog.date || '2026'}
+          ${matchedBlog.category || 'Tutorial'} &bull; ${matchedBlog.readTime || '5 min read'} &bull; ${matchedBlog.date || '2026'} &bull; By ${matchedBlog.author || 'Pankaj Bhardwaj'}
         </div>
-        <h1 style="font-size: 2.4rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem; line-height: 1.25;">${matchedBlog.title}</h1>
-        <p style="font-size: 1.15rem; color: #475569; line-height: 1.6; margin-bottom: 2rem; border-left: 4px solid #2563eb; padding-left: 1rem; font-style: italic;">${matchedBlog.excerpt}</p>
-        
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem; line-height: 1.25;">${matchedBlog.title}</h1>
+        <p style="font-size: 1.1rem; color: #475569; line-height: 1.6; margin-bottom: 2rem; border-left: 4px solid #2563eb; padding-left: 1rem;">${matchedBlog.excerpt}</p>
         <article style="font-size: 1rem; line-height: 1.8; color: #334155;">
           ${blogHtmlContent}
         </article>
-
-        <div style="margin-top: 3rem; border-top: 1px solid #e2e8f0; padding-top: 1.5rem; display: flex; gap: 1.5rem;">
-          <a href="/blog" style="color: #2563eb; text-decoration: underline; font-weight: 600;">&larr; Back to all blog articles</a>
-          <a href="/tools" style="color: #2563eb; text-decoration: underline; font-weight: 600;">Browse All Tools</a>
-        </div>
-      </div>
-    </noscript>`;
+        ${sharedFooterHtml}
+      </main>`;
+    } else if (reqPath === '/blog') {
+      const allPosts = (db.blogPosts && db.blogPosts.length > 0) ? db.blogPosts : initialBlogPosts;
+      ssrRootContent = `
+      <main style="padding: 2.5rem 1.5rem; max-width: 1150px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; color: #1e293b;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem;">PDF Tips, Guides &amp; Document Tutorials</h1>
+        <p style="font-size: 1.05rem; color: #475569; margin-bottom: 2rem;">In-depth tutorials, standards guides, and step-by-step workflows for PDF editing, compression, OCR, signing, and image optimization.</p>
+        <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+          ${allPosts.map((post: any) => `
+            <article style="background: #ffffff; padding: 1.25rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+              <div style="font-size: 0.75rem; font-weight: 700; color: #2563eb; text-transform: uppercase; margin-bottom: 0.35rem;">${post.category || 'Guide'} &bull; ${post.readTime || '5 min'}</div>
+              <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem;"><a href="/blog/${post.id}" style="color: #0f172a; text-decoration: none;">${post.title}</a></h2>
+              <p style="font-size: 0.9rem; color: #475569; line-height: 1.5;">${post.excerpt}</p>
+            </article>
+          `).join('')}
+        </section>
+        ${sharedFooterHtml}
+      </main>`;
+    } else if (reqPath === '/about') {
+      ssrRootContent = `
+      <main style="padding: 2.5rem 1.5rem; max-width: 960px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; color: #1e293b; line-height: 1.75;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">About PDF Toolkit Pro</h1>
+        <p style="font-size: 1.05rem; color: #475569; margin-bottom: 1.5rem;">PDF Toolkit Pro (pdftoolkitpro.online) is an independent, privacy-first online PDF and digital document productivity suite founded and engineered by Pankaj Bhardwaj.</p>
+        <h2 style="font-size: 1.4rem; font-weight: 700; color: #0f172a; margin: 1.5rem 0 0.75rem;">Our Mission &amp; Architecture</h2>
+        <p>Core PDF tasks—merging, splitting, rotating, page deletion, signing, image resizing, and format conversion—execute directly inside your browser using client-side JavaScript and WebAssembly. For AI-assisted features like OCR scanning, translation, and summarization, documents are processed transiently over HTTPS and never stored permanently.</p>
+        <h2 style="font-size: 1.4rem; font-weight: 700; color: #0f172a; margin: 1.5rem 0 0.75rem;">Editorial &amp; Quality Standards</h2>
+        <p>Every guide in our Knowledge Base is written and reviewed against ISO 32000 PDF specifications and real-world portal compliance requirements to help students, job seekers, small businesses, and legal professionals work efficiently without subscription paywalls.</p>
+        ${sharedFooterHtml}
+      </main>`;
+    } else if (reqPath === '/privacy' || reqPath === '/cookies' || reqPath === '/terms' || reqPath === '/disclaimer') {
+      ssrRootContent = `
+      <main style="padding: 2.5rem 1.5rem; max-width: 960px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; color: #1e293b; line-height: 1.75;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">${title}</h1>
+        <p style="font-size: 1.05rem; color: #475569; margin-bottom: 1.5rem;">${desc}</p>
+        <p>PDF Toolkit Pro prioritizes user privacy by running core document utilities locally inside your web browser. Transient server or AI endpoints purge uploaded payloads immediately after processing. We use Google Analytics and Google AdSense with transparent GDPR/CCPA consent controls to keep all tools free for everyone.</p>
+        <p>For privacy inquiries or support requests, email <a href="mailto:support@pdftoolkitpro.online" style="color: #2563eb;">support@pdftoolkitpro.online</a>.</p>
+        ${sharedFooterHtml}
+      </main>`;
+    } else if (reqPath === '/docs') {
+      ssrRootContent = `
+      <main style="padding: 2.5rem 1.5rem; max-width: 1000px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; color: #1e293b; line-height: 1.75;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">Documentation &amp; User Guide</h1>
+        <p style="font-size: 1.05rem; color: #475569; margin-bottom: 1.5rem;">Complete user documentation, supported file formats, browser-native vs. AI-assisted processing transparency, and workflow tips for PDF Toolkit Pro.</p>
+        <h2 style="font-size: 1.4rem; font-weight: 700; color: #0f172a; margin: 1.5rem 0 0.75rem;">Supported Document &amp; Media Formats</h2>
+        <p>Work seamlessly across PDF (ISO 32000), Microsoft Office (DOCX, XLSX, PPTX), images (JPG, PNG, WebP, GIF, BMP, HEIC), camera RAW files (DNG, CR2, NEF, ARW), and MP4/MP3 media workflows.</p>
+        ${sharedFooterHtml}
+      </main>`;
+    } else if (reqPath === '/contact' || reqPath === '/tickets' || reqPath === '/pricing' || reqPath === '/donation') {
+      ssrRootContent = `
+      <main style="padding: 2.5rem 1.5rem; max-width: 960px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; color: #1e293b; line-height: 1.75;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">${title}</h1>
+        <p style="font-size: 1.05rem; color: #475569; margin-bottom: 1.5rem;">${desc}</p>
+        <p>All 35+ tools on PDF Toolkit Pro are 100% free to use with no paywalls or watermarks. Need help or want to report an issue? Reach our support desk at <a href="mailto:support@pdftoolkitpro.online" style="color: #2563eb;">support@pdftoolkitpro.online</a> or submit a support ticket online.</p>
+        ${sharedFooterHtml}
+      </main>`;
     } else {
-      // Root '/' or '/tools' or fallback: Output comprehensive 1,200+ word structured guide, tutorials, and full directory
-      const blogCardsHtml = initialBlogPosts.slice(0, 4).map(post => `
+      // Root '/' or '/tools' or '/converter': Output comprehensive structured content directly in #root
+      const blogCardsHtml = initialBlogPosts.slice(0, 6).map(post => `
         <article style="background: #ffffff; padding: 1.25rem; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 1rem;">
           <div style="font-size: 0.75rem; font-weight: 700; color: #2563eb; text-transform: uppercase; margin-bottom: 0.25rem;">${post.category || 'Guide'} &bull; ${post.readTime || '5 min'}</div>
           <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;"><a href="/blog/${post.id}" style="color: #0f172a; text-decoration: none;">${post.title}</a></h3>
@@ -1832,30 +1921,37 @@ OCR TEXT:
         </article>
       `).join('');
 
-      const toolsDirectoryHtml = allToolsList.map(t => `
+      const toolsDirectoryHtml = allToolsList
+        .filter(t => !t.hidden && !t.disabled && t.id !== 'canonical_tag_test')
+        .map(t => `
         <li style="margin-bottom: 0.5rem;">
           <a href="/tools/${t.slug || t.id}" style="color: #2563eb; font-weight: 600; text-decoration: none;">${t.name}</a>
           <span style="color: #64748b; font-size: 0.85rem;"> &ndash; ${t.description}</span>
         </li>
       `).join('');
 
-      noscriptBotContent = `
-    <noscript>
-      <div style="padding: 2.5rem 1.5rem; max-width: 1200px; margin: 0 auto; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; line-height: 1.7;">
-        
-        <header style="margin-bottom: 3rem; text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 2rem;">
-          <h1 style="font-size: 2.6rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem; letter-spacing: -0.02em;">Free Online PDF &amp; Image Toolkit - PDF Toolkit Pro</h1>
-          <p style="font-size: 1.2rem; color: #475569; max-width: 900px; margin: 0 auto; line-height: 1.6;">
-            Enterprise-grade, 100% private in-browser document processing suite. Edit, merge, split, compress, sign, and convert PDF files, images, and documents with client-side WebAssembly technology.
+      ssrRootContent = `
+      <main style="padding: 2.5rem 1.5rem; max-width: 1200px; margin: 0 auto; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; line-height: 1.7;">
+        <header style="margin-bottom: 2.5rem; text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 2rem;">
+          <h1 style="font-size: 2.4rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem; letter-spacing: -0.02em;">Free Online PDF &amp; Document Toolkit - PDF Toolkit Pro</h1>
+          <p style="font-size: 1.15rem; color: #475569; max-width: 900px; margin: 0 auto; line-height: 1.6;">
+            Private, browser-native PDF, image, and document utilities. Merge, split, compress, edit, sign, OCR, and convert files online with zero watermarks and no software installation.
           </p>
         </header>
 
-        <!-- Section: Latest Guides & Blog Tutorials -->
-        <section style="margin-bottom: 3.5rem;">
+        <section style="margin-bottom: 3rem;">
+          <h2 style="font-size: 1.7rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">Complete Directory of Free PDF &amp; Image Tools</h2>
+          <p style="color: #475569; margin-bottom: 1.25rem;">Choose from 35+ specialized utilities built for students, job applicants, small businesses, and legal workflows:</p>
+          <ul style="line-height: 1.8; columns: 2; column-gap: 2rem;">
+            ${toolsDirectoryHtml}
+          </ul>
+        </section>
+
+        <section style="margin-bottom: 3rem;">
           <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem;">
             <div>
               <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #2563eb;">Educational Knowledge Base</span>
-              <h2 style="font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem;">Latest Document Guides &amp; Step-by-Step Tutorials</h2>
+              <h2 style="font-size: 1.7rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem;">Latest Document Guides &amp; Step-by-Step Tutorials</h2>
             </div>
             <a href="/blog" style="color: #2563eb; font-weight: 600; text-decoration: underline;">View All Guides &rarr;</a>
           </div>
@@ -1864,160 +1960,20 @@ OCR TEXT:
           </div>
         </section>
 
-        <!-- Section: Comprehensive 800+ Word Editorial Guide & Architecture -->
-        <section style="margin-bottom: 3.5rem; background: #f8fafc; padding: 2.5rem; border-radius: 16px; border: 1px solid #e2e8f0;">
-          <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #059669;">Security, Privacy &amp; Architectural Whitepaper</span>
-          <h2 style="font-size: 2rem; font-weight: 800; color: #0f172a; margin: 0.5rem 0 1.25rem; line-height: 1.3;">
-            Browser-Native PDF Processing: How Client-Side WebAssembly Eliminates Cloud Security Vulnerabilities
-          </h2>
-          
-          <div style="font-size: 1rem; color: #334155; line-height: 1.8;">
-            <p style="margin-bottom: 1.25rem;">
-              For more than twenty years, online document conversion platforms operated on an outdated, centralized model: whenever a user needed to compress a contract, merge two reports, or convert an image, they were forced to upload their files across public networks to remote web servers. Those legacy cloud servers temporarily or permanently stored confidential financial audits, patient medical records, legal discovery exhibits, and sensitive personal signatures on remote hard drives, exposing users to catastrophic data breaches, man-in-the-middle packet eavesdropping, and opaque corporate retention policies.
-            </p>
-
-            <p style="margin-bottom: 1.25rem;">
-              <strong>PDF Toolkit Pro fundamentally transforms this architecture through browser-native client-side computation.</strong> By compiling battle-tested C++ and Rust document rendering engines directly into high-performance WebAssembly (Wasm) binary modules, our workstation executes all byte-level stream parsing, vector rendering, cryptographic hashing, and image compression directly inside the sandboxed memory of your personal computer, tablet, or smartphone. Not a single byte of your confidential files is ever transmitted across the internet to our backend servers.
-            </p>
-
-            <h3 style="font-size: 1.3rem; font-weight: 700; color: #0f172a; margin: 1.75rem 0 0.5rem;">
-              1. The WebAssembly Sandbox: Local RAM Memory Isolation
-            </h3>
-            <p style="margin-bottom: 1.25rem;">
-              WebAssembly operates within an isolated, linear-memory sandbox managed strictly by modern browser engines like Google V8, Apple WebKit, and Mozilla SpiderMonkey. When you merge five 100-page PDF documents or extract specific page ranges, the document's cross-reference (XRef) tables, font descriptors, and content streams are parsed in ephemeral volatile memory. As soon as you complete your task and close the browser tab, the allocated memory buffer is destroyed and recycled by the browser's garbage collector, leaving zero persistent disk traces.
-            </p>
-
-            <h3 style="font-size: 1.3rem; font-weight: 700; color: #0f172a; margin: 1.75rem 0 0.5rem;">
-              2. Strict Regulatory Compliance: GDPR, HIPAA, and CCPA by Default
-            </h3>
-            <p style="margin-bottom: 1.25rem;">
-              Global privacy standards, including the European Union's General Data Protection Regulation (GDPR Articles 25 and 32), the United States Health Insurance Portability and Accountability Act (HIPAA), and the California Consumer Privacy Act (CCPA), mandate rigorous controls against unauthorized disclosure of personally identifiable information (PII). Traditional cloud converters require businesses to execute complex Data Processing Agreements (DPAs) because files are transmitted off-premises. With PDF Toolkit Pro, your data never leaves your custody; your device serves as both the client and the processor, eliminating compliance liability entirely.
-            </p>
-
-            <h3 style="font-size: 1.3rem; font-weight: 700; color: #0f172a; margin: 1.75rem 0 0.5rem;">
-              3. Cryptographic AES-256 Bit Encryption &amp; ISO 32000 Standards
-            </h3>
-            <p style="margin-bottom: 1.25rem;">
-              Document security on PDF Toolkit Pro conforms rigorously to the international ISO 32000 specifications for Portable Document Format. When you utilize our Password Protect tool, encryption keys are derived through standard PBKDF2/SHA-256 key stretching and enforced using AES-256 bit cipher handlers. User access permissions (preventing unauthorized printing, content copying, or form modifications) are encoded directly into the document trailer dictionary without ever transmitting plaintext master passwords across external networks.
-            </p>
-
-            <h3 style="font-size: 1.3rem; font-weight: 700; color: #0f172a; margin: 1.75rem 0 0.5rem;">
-              4. Multi-Format Interoperability: Camera RAW, WebP, and Animated Video
-            </h3>
-            <p style="margin-bottom: 1.25rem;">
-              Modern creative workflows require bridging diverse media formats. PDF Toolkit Pro natively decodes digital camera RAW photographs (including Adobe DNG, Canon CR2/CR3, Nikon NEF, and Sony ARW) and optimizes them into modern WebP or PDF files. Our Image-to-Video engine empowers creators to compile photo albums into high-definition MP4 videos complete with custom background music tracks, zoom-in, pan, and cinematic slide transition effects.
-            </p>
-
-            <!-- Comparison Matrix -->
-            <div style="margin: 2rem 0; overflow-x: auto;">
-              <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1;">
-                <thead>
-                  <tr style="background: #e2e8f0; color: #0f172a;">
-                    <th style="padding: 0.75rem 1rem; font-weight: 700;">Feature Comparison</th>
-                    <th style="padding: 0.75rem 1rem; font-weight: 700; color: #2563eb;">PDF Toolkit Pro (In-Browser)</th>
-                    <th style="padding: 0.75rem 1rem; font-weight: 700; color: #64748b;">Traditional Cloud Converters</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 0.75rem 1rem; font-weight: 600;">Server Upload Required?</td>
-                    <td style="padding: 0.75rem 1rem; color: #059669; font-weight: 600;">No &ndash; 100% processed in local device RAM</td>
-                    <td style="padding: 0.75rem 1rem; color: #dc2626;">Yes &ndash; files sent across public web</td>
-                  </tr>
-                  <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 0.75rem 1rem; font-weight: 600;">Data Logging &amp; Server Retention</td>
-                    <td style="padding: 0.75rem 1rem; color: #059669; font-weight: 600;">Zero logs, zero caching, zero backups</td>
-                    <td style="padding: 0.75rem 1rem; color: #dc2626;">Files stored on remote disks for 1-24 hours</td>
-                  </tr>
-                  <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 0.75rem 1rem; font-weight: 600;">Processing Speed</td>
-                    <td style="padding: 0.75rem 1rem; color: #059669; font-weight: 600;">Instantaneous &ndash; native hardware execution</td>
-                    <td style="padding: 0.75rem 1rem; color: #d97706;">Laggy &ndash; throttled by upload speeds</td>
-                  </tr>
-                  <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 0.75rem 1rem; font-weight: 600;">Promotional Watermarks</td>
-                    <td style="padding: 0.75rem 1rem; color: #059669; font-weight: 600;">100% Clean &amp; Watermark-Free</td>
-                    <td style="padding: 0.75rem 1rem; color: #dc2626;">Imprints stamps on free tier exports</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 0.75rem 1rem; font-weight: 600;">Cost &amp; Task Limits</td>
-                    <td style="padding: 0.75rem 1rem; color: #059669; font-weight: 600;">Completely Free with Unlimited Tasks</td>
-                    <td style="padding: 0.75rem 1rem; color: #d97706;">Restricted to 2 tasks/day without subscription</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h3 style="font-size: 1.3rem; font-weight: 700; color: #0f172a; margin: 1.75rem 0 0.5rem;">
-              5. Best Practices for Document Security
-            </h3>
-            <ul style="padding-left: 1.5rem; line-height: 1.8;">
-              <li><strong>Always sanitize metadata:</strong> Use our Metadata Editor to strip author names, company affiliations, and GPS coordinates prior to public release.</li>
-              <li><strong>Flatten interactive form fields:</strong> Convert fillable PDF fields into permanent graphical layers to prevent post-signature alterations.</li>
-              <li><strong>Apply strong passphrase entropy:</strong> Utilize at least 14 characters combining uppercase letters, numbers, and symbols with our Password Protect tool.</li>
-              <li><strong>Archive using PDF/A specifications:</strong> Embed all color profiles and fonts to ensure documents remain readable 20+ years into the future.</li>
-            </ul>
-          </div>
+        <section style="margin-bottom: 3rem; background: #f8fafc; padding: 2rem; border-radius: 16px; border: 1px solid #e2e8f0;">
+          <h2 style="font-size: 1.6rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">Real-World Document Workflows &amp; Privacy Architecture</h2>
+          <p style="margin-bottom: 1rem;">Core PDF operations—merging certificates, deleting blank scanner pages, rotating sideways scans, resizing ID photos, and stamping electronic signatures—run directly inside your browser using client-side JavaScript and WebAssembly. For AI-powered utilities such as OCR scanning, document summarization, and translation, payloads are transmitted over encrypted HTTPS and purged immediately after processing.</p>
+          <p style="margin: 0;">Explore our <a href="/docs" style="color: #2563eb; font-weight: 600;">User Guide &amp; Format Reference</a> or read our <a href="/privacy" style="color: #2563eb; font-weight: 600;">Privacy Policy</a> for full technical details.</p>
         </section>
 
-        <!-- Section: Directory of All Tools -->
-        <section style="margin-bottom: 3.5rem;">
-          <h2 style="font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">Complete Directory of Free PDF &amp; Image Tools</h2>
-          <p style="color: #475569; margin-bottom: 1.5rem;">Explore our comprehensive catalog of 40+ browser-native utilities designed for students, legal professionals, and digital creators:</p>
-          <ul style="line-height: 1.8; columns: 2; column-gap: 2rem;">
-            ${toolsDirectoryHtml}
-          </ul>
-        </section>
-
-        <!-- Section: Frequently Asked Questions -->
-        <section style="margin-bottom: 3.5rem; background: #ffffff; padding: 2rem; border-radius: 16px; border: 1px solid #e2e8f0;">
-          <h2 style="font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-bottom: 1.5rem;">Frequently Asked Questions</h2>
-          <div style="display: grid; gap: 1.25rem;">
-            <div style="border-bottom: 1px solid #f1f5f9; padding-bottom: 1rem;">
-              <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Are my sensitive documents private and secure?</h3>
-              <p style="color: #475569; margin: 0;">Yes. All PDF mergers, splits, image conversions, and edits happen 100% client-side in your local browser memory. Files are never uploaded to remote servers.</p>
-            </div>
-            <div style="border-bottom: 1px solid #f1f5f9; padding-bottom: 1rem;">
-              <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Is PDF Toolkit Pro completely free to use?</h3>
-              <p style="color: #475569; margin: 0;">Yes! All tools, including the Online PDF Editor, image compressor, and PDF merger, are completely free with zero hidden subscriptions or paywalls.</p>
-            </div>
-            <div style="border-bottom: 1px solid #f1f5f9; padding-bottom: 1rem;">
-              <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Do I need to download or install software?</h3>
-              <p style="color: #475569; margin: 0;">No installation is needed. The suite runs inside any modern browser (Chrome, Edge, Safari, Firefox) on Windows, Mac, Linux, iOS, and Android.</p>
-            </div>
-            <div style="border-bottom: 1px solid #f1f5f9; padding-bottom: 1rem;">
-              <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Can I electronically sign documents safely?</h3>
-              <p style="color: #475569; margin: 0;">Yes, our Sign PDF tool allows you to draw or type signatures and stamp them onto document pages with complete local flattening.</p>
-            </div>
-            <div style="border-bottom: 1px solid #f1f5f9; padding-bottom: 1rem;">
-              <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">What image formats are supported?</h3>
-              <p style="color: #475569; margin: 0;">We support JPG, PNG, WebP, GIF, BMP, TIFF, SVG, and camera RAW formats (DNG, CR2/CR3, NEF, ARW) with instant batch processing.</p>
-            </div>
-            <div>
-              <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Will there be watermarks on exported files?</h3>
-              <p style="color: #475569; margin: 0;">Never. Every exported file is 100% clean and free of watermarks, logos, or promotional branding.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- Footer Links -->
-        <footer style="border-top: 1px solid #e2e8f0; padding-top: 1.5rem; font-size: 0.9rem; color: #64748b; display: flex; flex-wrap: wrap; gap: 1.5rem;">
-          <a href="/about" style="color: #2563eb; text-decoration: none;">About Us</a>
-          <a href="/pricing" style="color: #2563eb; text-decoration: none;">Pricing &amp; Donation</a>
-          <a href="/privacy" style="color: #2563eb; text-decoration: none;">Privacy Policy</a>
-          <a href="/terms" style="color: #2563eb; text-decoration: none;">Terms of Service</a>
-          <a href="/cookies" style="color: #2563eb; text-decoration: none;">Cookie Policy</a>
-          <a href="/disclaimer" style="color: #2563eb; text-decoration: none;">Disclaimer</a>
-          <a href="/contact" style="color: #2563eb; text-decoration: none;">Contact Support</a>
-          <a href="/blog" style="color: #2563eb; text-decoration: none;">Blog &amp; Tutorials</a>
-          <a href="/sitemap.xml" style="color: #2563eb; text-decoration: none;">XML Sitemap</a>
-          <a href="/rss.xml" style="color: #2563eb; text-decoration: none;">RSS Feed</a>
-        </footer>
-      </div>
-    </noscript>`;
+        ${sharedFooterHtml}
+      </main>`;
     }
 
-    out = out.replace(/<noscript>[\s\S]*?<\/noscript>/i, noscriptBotContent);
+    // Replace empty <div id="root"></div> with semantic SSR HTML (React 18/19 createRoot mounts cleanly over it)
+    out = out.replace(/<div id=["']root["']><\/div>/i, `<div id="root">${ssrRootContent}</div>`);
+    // Keep a concise noscript fallback notice since full semantic content is now directly in #root
+    out = out.replace(/<noscript>[\s\S]*?<\/noscript>/i, `<noscript><p style="padding:1rem;text-align:center;font-family:sans-serif;background:#eff6ff;color:#1e3a8a;margin:0;">Interactive PDF tools require JavaScript enabled. All guides, tool instructions, and documentation below remain readable without JavaScript.</p></noscript>`);
     return { html: out, canonicalUrl: url };
   }
 
@@ -2059,9 +2015,9 @@ OCR TEXT:
 
     app.use(vite.middlewares);
   } else {
-    // Serve compiled assets in production mode
+    // Serve compiled assets in production mode (index: false so '/' passes through buildSsrHtml)
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { index: false }));
 
     app.get('*', async (req, res) => {
       try {

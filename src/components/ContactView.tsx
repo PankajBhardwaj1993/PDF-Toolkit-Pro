@@ -225,11 +225,11 @@ export default function ContactView({ user, onLoginRequest }: ContactViewProps) 
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/40 rounded-xl outline-none focus:border-blue-500 dark:text-zinc-100 text-sm"
               >
-                <option value="Feedback">Suggestions & Feedback</option>
+                <option value="Feedback">Suggestions &amp; Feedback</option>
                 <option value="AI Tools">AI Utilities (OCR, Translate, Summarizer)</option>
-                <option value="PDF Manipulation">PDF Operations (Merge, Split, Watermark)</option>
-                <option value="Billing">Billing & Stripe Checkout</option>
-                <option value="API Keys">Developer & API Integration</option>
+                <option value="PDF Manipulation">PDF Operations (Merge, Split, Sign, Compress)</option>
+                <option value="Image & Video">Image &amp; Media Tools (Resize, Crop, MP4)</option>
+                <option value="Privacy & Legal">Privacy, Legal &amp; General Inquiries</option>
               </select>
             </div>
 

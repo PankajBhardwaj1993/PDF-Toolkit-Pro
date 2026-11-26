@@ -1,6 +1,6 @@
 import SEO from './SEO';
 import React, { useState, useEffect } from 'react';
-import { Heart, Compass, QrCode, Eye, EyeOff, ShieldCheck, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Heart, Compass, QrCode, Eye, EyeOff, ShieldCheck, Loader2, CheckCircle2, AlertCircle, Check } from 'lucide-react';
 import QRCode from 'qrcode';
 import { User } from '../types';
 
@@ -9,9 +9,10 @@ interface DonationViewProps {
   user?: User | null;
   isDonationDisabled?: boolean;
   onToggleDonation?: (disabled: boolean) => void;
+  isPricingRoute?: boolean;
 }
 
-export default function DonationView({ onBackToTools, user, isDonationDisabled = false, onToggleDonation }: DonationViewProps) {
+export default function DonationView({ onBackToTools, user, isDonationDisabled = false, onToggleDonation, isPricingRoute = false }: DonationViewProps) {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [savingConfig, setSavingConfig] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -80,7 +81,11 @@ export default function DonationView({ onBackToTools, user, isDonationDisabled =
 
   return (
     <div className="py-12 px-4 sm:px-6 lg:px-8 xl:px-12 max-w-5xl 2xl:max-w-6xl mx-auto animate-fade-in space-y-6">
-      <SEO title="Support PDF Toolkit Pro | PDF Toolkit Pro" description="Support the development of PDF Toolkit Pro. Help keep the tools free." canonical="/donation" />
+      <SEO
+        title={isPricingRoute ? '100% Free Forever & Community Support | PDF Toolkit Pro' : 'Support PDF Toolkit Pro | Voluntary Server Donations'}
+        description={isPricingRoute ? 'PDF Toolkit Pro is 100% free with zero subscriptions, paywalls, or watermarks. Learn how optional community donations keep our tools free.' : 'Support the development and hosting costs of PDF Toolkit Pro to help keep all document tools free.'}
+        canonical={isPricingRoute ? 'https://pdftoolkitpro.online/pricing' : 'https://pdftoolkitpro.online/donation'}
+      />
       
       {/* ADMIN CONTROL PANEL BANNER (Shown strictly if user is Admin) */}
       {user?.role === 'admin' && (
@@ -133,17 +138,37 @@ export default function DonationView({ onBackToTools, user, isDonationDisabled =
       )}
 
       {/* Title Header */}
-      <div className="text-center max-w-2xl mx-auto mb-10">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/20 border border-rose-500/10 mb-4 animate-pulse">
+      <div className="text-center max-w-2xl mx-auto mb-8">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/20 border border-rose-500/10 mb-4">
           <Heart className="h-3.5 w-3.5 fill-current" />
-          Keep pdftoolkitpro.online Alive & Free
+          100% Free Forever &bull; Supported by Community &amp; Ads
         </div>
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50 mb-3 sm:text-4xl">
-          Support Our Free Mission
+          {isPricingRoute ? 'Free Forever Plan & Community Support' : 'Support Our Free Mission'}
         </h1>
-        <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
-          We do not sell your personal files or place intrusive paywalls. This entire browser-native toolkit is built to protect your privacy and run blisteringly fast.
+        <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-xl mx-auto leading-relaxed">
+          Every PDF, image, signature, and AI utility on pdftoolkitpro.online is completely free to use—with zero subscriptions, paywalls, or watermarks. Voluntary contributions help cover hosting and server maintenance.
         </p>
+      </div>
+
+      {/* Free Plan Summary */}
+      <div className="bg-white dark:bg-zinc-950 border border-emerald-500/30 rounded-2xl p-6 max-w-2xl mx-auto shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-4 mb-4">
+          <div>
+            <h2 className="font-display font-bold text-lg text-slate-900 dark:text-zinc-100">All-Access Free Tier</h2>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">Included automatically for every visitor</p>
+          </div>
+          <div className="text-left sm:text-right">
+            <span className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">$0</span>
+            <span className="text-xs text-slate-400"> / forever</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-600 dark:text-zinc-300">
+          <div className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500 shrink-0" /><span>35+ PDF, Image &amp; Document Tools</span></div>
+          <div className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500 shrink-0" /><span>Zero Watermarks on Exports</span></div>
+          <div className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500 shrink-0" /><span>No Account or Sign-Up Required</span></div>
+          <div className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500 shrink-0" /><span>AI OCR, Summarizer &amp; Translation</span></div>
+        </div>
       </div>
 
       {/* Main Donation Container Card */}

@@ -142,42 +142,39 @@ export default function InfoPagesView({ initialSection = 'about', onNavigateToTi
 
               <div className="prose prose-slate dark:prose-invert max-w-none text-xs leading-relaxed text-slate-600 dark:text-zinc-300 space-y-5">
                 <p>
-                  Welcome to <strong>PDF Toolkit Pro</strong> (<a href="https://pdftoolkitpro.online" className="text-blue-600 hover:underline">pdftoolkitpro.online</a>). We are a modern, high-speed document manipulation suite engineered for developers, professionals, and remote workstations. 
+                  Welcome to <strong>PDF Toolkit Pro</strong> (<a href="https://pdftoolkitpro.online" className="text-blue-600 hover:underline">pdftoolkitpro.online</a>), an independent online PDF, image, and document productivity suite created and engineered by <strong>Pankaj Bhardwaj</strong>.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
                   <div className="p-4 bg-slate-50 dark:bg-zinc-900/50 rounded-xl border border-slate-100 dark:border-zinc-900 space-y-2">
                     <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-bold">
                       <Shield className="h-4 w-4" />
-                      <span>Security First</span>
+                      <span>Browser-Native Security</span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                      Our core operations (Merging, Splitting, Page deletions, Rotations) execute directly inside your browser cache. Your secure files never traverse outside servers.
+                      Core PDF and image tools—merging, splitting, deleting pages, rotating, cropping, resizing, and drawing signatures—execute directly inside your browser memory so sensitive files remain on your device.
                     </p>
                   </div>
 
                   <div className="p-4 bg-slate-50 dark:bg-zinc-900/50 rounded-xl border border-slate-100 dark:border-zinc-900 space-y-2">
                     <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-bold">
                       <Sparkles className="h-4 w-4" />
-                      <span>Gemini-Augmented AI</span>
+                      <span>AI &amp; Transient Processing</span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                      Advanced utilities like AI Document OCR, spreadsheet table extraction, translation, and structured summarization harness Google's state-of-the-art Gemini LLMs.
+                      Specialized tools like AI Document OCR, table extraction, translation, and summarization process requests transiently over encrypted HTTPS and purge payloads immediately after generating your output.
                     </p>
                   </div>
                 </div>
 
                 <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wide">Why pdftoolkitpro.online?</h3>
                 <p>
-                  Traditionally, document manipulation has been slow, bloated, and computationally expensive. Free conversion options on the web compromise privacy by keeping copies of sensitive payloads on remote server registers. 
-                </p>
-                <p>
-                  <strong>PDF Toolkit Pro</strong> breaks this paradigm. By leveraging WebAssembly and compiled client-side JavaScript binaries directly inside browser tabs, we achieve blistering speeds while strictly preserving total information security.
+                  Many online converters lock basic tasks behind daily limits, add promotional watermarks, or retain uploaded documents on remote servers. PDF Toolkit Pro was built to give students, job seekers, small businesses, and everyday professionals fast, watermark-free tools without requiring sign-ups or paid subscriptions.
                 </p>
 
-                <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wide">Our Headquarters & Development</h3>
+                <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wide">Editorial Standards &amp; Maintainer</h3>
                 <p>
-                  Created and maintained by a dedicated group of full-stack engineers, we consistently strive to make legal workflows, contract modifications, and OCR extraction simple, beautiful, and secure.
+                  <strong>Founder &amp; Lead Engineer:</strong> Pankaj Bhardwaj. Every tutorial and technical reference in our Knowledge Base is authored, tested against real-world document workflows (including ISO 32000 PDF standards and official portal dimension specs), and updated regularly for accuracy. For questions or feedback, contact <a href="mailto:support@pdftoolkitpro.online" className="text-blue-600 hover:underline">support@pdftoolkitpro.online</a>.
                 </p>
               </div>
             </div>
@@ -212,7 +209,12 @@ export default function InfoPagesView({ initialSection = 'about', onNavigateToTi
                   
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
-                    <p><strong>Zero Permanent Server Retention:</strong> All uploaded files and converted outputs are processed in-browser or purged automatically immediately upon task completion.</p>
+                    <p><strong>Client-Side Core Processing:</strong> Core PDF and image utilities (merging, splitting, rotating, page deletion, signing, cropping, and resizing) run inside your local browser memory without uploading documents.</p>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+                    <p><strong>Ephemeral AI &amp; Server Processing:</strong> Tools requiring server codecs or AI inference (OCR, translation, summarization, heavy PDF compression, password encryption/decryption) process payloads transiently over HTTPS and discard them immediately after returning your result—zero permanent file retention.</p>
                   </div>
                   
                   <div className="flex items-start gap-3">
@@ -222,12 +224,7 @@ export default function InfoPagesView({ initialSection = 'about', onNavigateToTi
 
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
-                    <p><strong>End-to-End HTTPS Encryption:</strong> All data transmissions between your browser and our servers are encrypted via industry-grade TLS/SSL certificates.</p>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
-                    <p><strong>Client-Side Processing:</strong> Wherever possible, document manipulation executes directly on your device via compiled WebAssembly.</p>
+                    <p><strong>Analytics &amp; Advertising Transparency:</strong> We use Google Analytics (GA4) for aggregated usage metrics and Google AdSense to display advertisements with GDPR/CCPA consent controls.</p>
                   </div>
                 </div>
 
@@ -791,7 +788,7 @@ export default function InfoPagesView({ initialSection = 'about', onNavigateToTi
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-5 text-xs text-slate-600 dark:text-zinc-300">
                   <p className="leading-relaxed">
-                    Have questions about enterprise custom APIs, custom corporate pricing, or experiencing bug anomalies? Contact our support team directly. We maintain a 12-hour turnaround desk for all tickets.
+                    Have questions about a tool, found a conversion bug, or want to suggest a new PDF or image feature? Contact our support desk directly—no account registration required.
                   </p>
 
                   <div className="space-y-3.5 pt-2">
@@ -811,8 +808,8 @@ export default function InfoPagesView({ initialSection = 'about', onNavigateToTi
                     <div className="flex items-start gap-3">
                       <MapPin className="h-4 w-4 text-blue-500 mt-0.5" />
                       <div>
-                        <p className="font-bold text-slate-800 dark:text-zinc-200">Corporate Location</p>
-                        <p className="text-slate-400">Online Service – No Physical Office</p>
+                        <p className="font-bold text-slate-800 dark:text-zinc-200">Service Model</p>
+                        <p className="text-slate-400">Independent Online Web Platform (Maintained by Pankaj Bhardwaj)</p>
                       </div>
                     </div>
 
@@ -830,10 +827,10 @@ export default function InfoPagesView({ initialSection = 'about', onNavigateToTi
                   <div className="space-y-2">
                     <h4 className="font-bold text-slate-900 dark:text-zinc-100 text-sm flex items-center gap-2">
                       <MessageSquare className="h-4 w-4 text-blue-500" />
-                      Interactive Ticket System
+                      Interactive Support Desk
                     </h4>
                     <p className="text-xs text-slate-500 leading-relaxed">
-                      If you are registered inside the sandbox workstation, you can file support threads and monitor developer comments live.
+                      Submit a support ticket directly with your email address and track updates right in your browser—no account sign-up needed.
                     </p>
                   </div>
 

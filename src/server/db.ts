@@ -222,9 +222,9 @@ export class Database {
           this.isDonationDisabled = data.isDonationDisabled;
         }
         if (Array.isArray(data.blogPosts)) {
-          const loadedIds = new Set(data.blogPosts.map((b: BlogPost) => b.id));
-          const missingDefaults = initialBlogPosts.filter(b => !loadedIds.has(b.id));
-          this.blogPosts = [...missingDefaults, ...data.blogPosts];
+          const initialMap = new Map(initialBlogPosts.map(b => [b.id, b]));
+          const customPosts = data.blogPosts.filter((b: BlogPost) => !initialMap.has(b.id));
+          this.blogPosts = [...initialBlogPosts, ...customPosts];
         } else {
           this.blogPosts = [...initialBlogPosts];
         }
